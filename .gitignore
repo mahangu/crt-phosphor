@@ -1,0 +1,17 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*~
+
+# Build / package manager
+node_modules/
+vendor/
+*.log
+
+# WP
+wp-config.php

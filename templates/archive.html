@@ -1,0 +1,46 @@
+<!-- wp:template-part {"slug":"header","tagName":"header"} /-->
+
+<!-- wp:group {"tagName":"main","layout":{"type":"constrained"}} -->
+<main class="wp-block-group">
+
+	<!-- wp:paragraph {"className":"crt-prompt"} -->
+	<p class="crt-prompt"><span class="crt-prompt__user">mahangu@wordpress</span><span class="crt-prompt__sym">:</span><span class="crt-prompt__path">~/blog</span><span class="crt-prompt__sym">$</span> ls posts/ | grep <!-- wp:query-title {"type":"archive","showPrefix":false} /--></p>
+	<!-- /wp:paragraph -->
+
+	<!-- wp:query-title {"type":"archive","level":1} /-->
+
+	<!-- wp:term-description /-->
+
+	<!-- wp:separator {"className":"is-style-ascii-dots"} -->
+	<hr class="wp-block-separator has-alpha-channel-opacity is-style-ascii-dots"/>
+	<!-- /wp:separator -->
+
+	<!-- wp:query {"queryId":3,"query":{"perPage":10,"inherit":true}} -->
+	<div class="wp-block-query">
+		<!-- wp:post-template -->
+			<!-- wp:group {"className":"crt-ls__row"} -->
+			<div class="wp-block-group crt-ls__row">
+				<!-- wp:paragraph {"className":"crt-ls__perms"} -->
+				<p class="crt-ls__perms">-rw-r--r--</p>
+				<!-- /wp:paragraph -->
+				<!-- wp:paragraph {"className":"crt-ls__links"} -->
+				<p class="crt-ls__links">1</p>
+				<!-- /wp:paragraph -->
+				<!-- wp:post-date {"format":"M d H:i","className":"crt-ls__date"} /-->
+				<!-- wp:post-terms {"term":"category","className":"crt-ls__size","prefix":"[","suffix":"]"} /-->
+				<!-- wp:post-title {"level":3,"isLink":true,"className":"crt-ls__name","style":{"typography":{"fontSize":"1rem","fontWeight":"400"}}} /-->
+			</div>
+			<!-- /wp:group -->
+		<!-- /wp:post-template -->
+
+		<!-- wp:query-pagination -->
+			<!-- wp:query-pagination-previous {"label":"← prev"} /-->
+			<!-- wp:query-pagination-next {"label":"next →"} /-->
+		<!-- /wp:query-pagination -->
+	</div>
+	<!-- /wp:query -->
+
+</main>
+<!-- /wp:group -->
+
+<!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->

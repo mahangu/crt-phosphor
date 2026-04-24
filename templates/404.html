@@ -1,0 +1,40 @@
+<!-- wp:template-part {"slug":"header","tagName":"header"} /-->
+
+<!-- wp:group {"tagName":"main","layout":{"type":"constrained"}} -->
+<main class="wp-block-group">
+
+	<!-- wp:group {"className":"crt-404"} -->
+	<div class="wp-block-group crt-404">
+
+		<!-- wp:paragraph {"className":"crt-prompt crt-404__cmd"} -->
+		<p class="crt-prompt crt-404__cmd"><span class="crt-prompt__user">mahangu@wordpress</span><span class="crt-prompt__sym">:</span><span class="crt-prompt__path">~</span><span class="crt-prompt__sym">$</span> cd <!-- wp:site-tagline /--></p>
+		<!-- /wp:paragraph -->
+
+		<!-- wp:paragraph {"className":"crt-404__msg"} -->
+		<p class="crt-404__msg">-bash: cd: No such file or directory</p>
+		<!-- /wp:paragraph -->
+
+		<!-- wp:heading -->
+		<h2 class="wp-block-heading">404 — page not found</h2>
+		<!-- /wp:heading -->
+
+		<!-- wp:paragraph -->
+		<p>The resource you requested has been moved, deleted, or never existed. Try one of these instead:</p>
+		<!-- /wp:paragraph -->
+
+		<!-- wp:list -->
+		<ul class="wp-block-list">
+			<li><a href="/"><code>cd ~/</code></a> — go home</li>
+			<li><a href="/blog/"><code>ls ~/posts/</code></a> — browse posts</li>
+		</ul>
+		<!-- /wp:list -->
+
+		<!-- wp:search {"label":"grep -r","buttonText":"run","buttonPosition":"button-inside","placeholder":"pattern..."} /-->
+
+	</div>
+	<!-- /wp:group -->
+
+</main>
+<!-- /wp:group -->
+
+<!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->

@@ -1,0 +1,602 @@
+/*
+Theme Name: CRT Phosphor
+Theme URI: https://example.com/crt-phosphor
+Author: Personal Blog
+Author URI: https://example.com
+Description: A full-site-editing WordPress theme for personal blogs with a heavy CRT/terminal aesthetic. Classic green phosphor on black, with amber and modern style variations. Homepage presents posts as a fake shell session (`$ ls posts/`). Includes scanlines, flicker, curvature, a blinking cursor, typewriter headings, and block patterns that style code, quotes, and callouts as terminal output. Designed around JetBrains Mono for an authentic VT220 feel.
+Requires at least: 6.4
+Tested up to: 6.5
+Requires PHP: 7.4
+Version: 0.0.7
+License: GPL-2.0-or-later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: crt-phosphor
+Tags: full-site-editing, block-patterns, block-styles, blog, one-column, dark-mode, custom-colors, style-variations
+*/
+
+/* ==========================================================================
+   CRT PHOSPHOR — style.css
+   Most visual tokens are declared in theme.json. This file handles the
+   CRT simulation layers, blinking cursor, typewriter, and block-level
+   terminal styling that can't be expressed cleanly in theme.json.
+   ========================================================================== */
+
+:root {
+  --crt-bg: #040805;
+  --crt-fg: #33ff66;
+  --crt-fg-dim: #1fa843;
+  --crt-accent: #ffb000;
+  --crt-muted: #2a5a36;
+  --crt-scanline-opacity: 0.18;
+  --crt-flicker-strength: 0.03;
+  --crt-curvature: 1200px;
+  --crt-glow: 0 0 2px rgba(51, 255, 102, 0.55), 0 0 8px rgba(51, 255, 102, 0.25);
+}
+
+/* ---------- Base canvas ---------- */
+html,
+body {
+  background: var(--crt-bg);
+  color: var(--crt-fg);
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  text-shadow: var(--crt-glow);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Selection should feel like a hardware highlight. */
+::selection {
+  background: var(--crt-fg);
+  color: var(--crt-bg);
+  text-shadow: none;
+}
+
+/* ---------- CRT layers ----------
+   Three stacked pseudo-elements on <body>:
+   ::before = scanlines
+   ::after  = vignette + curvature mask + flicker
+   .crt-noise = animated noise overlay (added by JS so users with JS off
+                still get a readable page)
+   ---------------------------------- */
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9998;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, var(--crt-scanline-opacity)) 2px,
+    rgba(0, 0, 0, var(--crt-scanline-opacity)) 3px
+  );
+  mix-blend-mode: multiply;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: -2vmin;
+  pointer-events: none;
+  z-index: 9999;
+  background:
+    radial-gradient(
+      ellipse at center,
+      transparent 55%,
+      rgba(0, 0, 0, 0.35) 85%,
+      rgba(0, 0, 0, 0.85) 100%
+    );
+  animation: crt-flicker 4.2s infinite steps(12);
+}
+
+@keyframes crt-flicker {
+  0%, 100%   { opacity: 1; }
+  5%         { opacity: calc(1 - var(--crt-flicker-strength)); }
+  12%        { opacity: 1; }
+  38%        { opacity: calc(1 - var(--crt-flicker-strength) * 1.4); }
+  39%        { opacity: 1; }
+  70%        { opacity: calc(1 - var(--crt-flicker-strength) * 0.8); }
+  71%        { opacity: 1; }
+}
+
+.crt-noise {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9997;
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.6'/></svg>");
+  animation: crt-noise-shift 0.6s steps(4) infinite;
+}
+
+@keyframes crt-noise-shift {
+  0%   { transform: translate(0, 0); }
+  25%  { transform: translate(-2%, 1%); }
+  50%  { transform: translate(1%, -2%); }
+  75%  { transform: translate(-1%, 2%); }
+  100% { transform: translate(2%, -1%); }
+}
+
+/* Curvature: an SVG filter applied to the root content wrapper.
+   Falls back to nothing on browsers without feDisplacementMap. */
+.wp-site-blocks {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  padding-block: clamp(1.5rem, 4vw, 3rem);
+}
+
+@supports (filter: url(#crt-curve)) {
+  body.crt-curvature .wp-site-blocks {
+    /* Keep subtle — too much and text becomes unreadable. */
+    transform: perspective(var(--crt-curvature)) rotateX(0.4deg);
+  }
+}
+
+/* Respect reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  body::after,
+  .crt-noise,
+  .crt-cursor,
+  .is-typewriter::after {
+    animation: none !important;
+  }
+  body::after { opacity: 0.7; }
+}
+
+/* ---------- Typography ---------- */
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.3;
+  text-transform: none;
+  color: var(--crt-fg);
+}
+
+h1::before, h2::before, h3::before {
+  content: "# ";
+  color: var(--crt-fg-dim);
+}
+h2::before { content: "## "; }
+h3::before { content: "### "; }
+
+/* Typewriter effect — applied by JS, guarded here. */
+.is-typewriter {
+  display: inline-block;
+  white-space: pre-wrap;
+}
+.is-typewriter::after {
+  content: "\2588";
+  display: inline-block;
+  margin-left: 2px;
+  animation: crt-blink 1s steps(1) infinite;
+  color: var(--crt-fg);
+}
+
+/* ---------- Blinking cursor (used in patterns + shell prompts) ---------- */
+
+.crt-cursor {
+  display: inline-block;
+  width: 0.6em;
+  height: 1em;
+  vertical-align: -0.15em;
+  background: var(--crt-fg);
+  box-shadow: var(--crt-glow);
+  margin-left: 2px;
+  animation: crt-blink 1s steps(1) infinite;
+}
+
+@keyframes crt-blink {
+  0%, 49%   { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+/* ---------- Links ---------- */
+
+a {
+  color: var(--crt-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+a:hover,
+a:focus-visible {
+  background: var(--crt-accent);
+  color: var(--crt-bg);
+  text-shadow: none;
+  outline: none;
+}
+
+/* ---------- Shell prompt ---------- */
+
+.crt-prompt {
+  color: var(--crt-fg-dim);
+}
+.crt-prompt__user { color: var(--crt-fg); }
+.crt-prompt__path { color: var(--crt-accent); }
+.crt-prompt__sym  { color: var(--crt-fg-dim); padding-inline: 0.4ch; }
+
+/* ---------- `ls -la` post listing ---------- */
+
+.crt-ls {
+  font-family: "JetBrains Mono", monospace;
+  line-height: 1.75;
+}
+.crt-ls__header {
+  color: var(--crt-fg-dim);
+  border-bottom: 1px dashed var(--crt-muted);
+  padding-bottom: 0.5rem;
+  margin-bottom: 1rem;
+}
+.crt-ls__row {
+  display: grid;
+  grid-template-columns: 10ch 4ch 12ch 10ch 1fr;
+  gap: 1.5ch;
+  padding: 0.15rem 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.crt-ls__row > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.crt-ls__perms { color: var(--crt-fg-dim); }
+.crt-ls__links { color: var(--crt-fg-dim); text-align: right; }
+.crt-ls__date  { color: var(--crt-fg-dim); }
+.crt-ls__size  { color: var(--crt-fg-dim); text-align: right; }
+.crt-ls__name a {
+  color: var(--crt-fg);
+  text-decoration: none;
+}
+.crt-ls__name a::before {
+  content: "./";
+  color: var(--crt-fg-dim);
+}
+.crt-ls__name a:hover {
+  background: var(--crt-fg);
+  color: var(--crt-bg);
+  text-shadow: none;
+}
+
+@media (max-width: 640px) {
+  .crt-ls__row {
+    grid-template-columns: 1fr;
+    gap: 0;
+    white-space: normal;
+    padding: 0.5rem 0;
+    border-bottom: 1px dashed var(--crt-muted);
+  }
+  .crt-ls__perms, .crt-ls__links, .crt-ls__date, .crt-ls__size {
+    display: inline;
+    margin-right: 1ch;
+    font-size: 0.85em;
+  }
+}
+
+/* ---------- Block: code (terminal output) ---------- */
+
+.wp-block-code,
+pre.wp-block-code {
+  background: rgba(51, 255, 102, 0.04);
+  border: 1px solid var(--crt-muted);
+  border-radius: 0;
+  padding: 1rem 1.25rem;
+  position: relative;
+  color: var(--crt-fg);
+  font-family: "JetBrains Mono", monospace;
+  line-height: 1.5;
+  overflow-x: auto;
+}
+.wp-block-code::before {
+  content: "— output —";
+  position: absolute;
+  top: -0.65em;
+  left: 1rem;
+  padding: 0 0.5ch;
+  background: var(--crt-bg);
+  color: var(--crt-fg-dim);
+  font-size: 0.75em;
+  letter-spacing: 0.1em;
+}
+
+/* Inline <code> */
+:not(pre) > code {
+  background: rgba(51, 255, 102, 0.08);
+  border: 1px solid var(--crt-muted);
+  padding: 0 0.4ch;
+  color: var(--crt-accent);
+}
+
+/* ---------- Block: quote (cat quote.txt) ---------- */
+
+.wp-block-quote,
+blockquote.wp-block-quote {
+  border: 1px solid var(--crt-muted);
+  border-left: none;
+  padding: 1.5rem 1.25rem 1rem;
+  margin: 2rem 0;
+  position: relative;
+  background: rgba(51, 255, 102, 0.02);
+  font-style: normal;
+}
+.wp-block-quote::before {
+  content: "$ cat quote.txt";
+  position: absolute;
+  top: -0.7em;
+  left: 1rem;
+  padding: 0 0.5ch;
+  background: var(--crt-bg);
+  color: var(--crt-fg-dim);
+  font-size: 0.8em;
+}
+.wp-block-quote p {
+  margin: 0 0 0.5rem 0;
+}
+.wp-block-quote cite {
+  display: block;
+  color: var(--crt-fg-dim);
+  font-style: normal;
+  font-size: 0.9em;
+  margin-top: 0.75rem;
+}
+.wp-block-quote cite::before {
+  content: "-- ";
+}
+
+/* ---------- Block: pull-quote ---------- */
+
+.wp-block-pullquote {
+  border: none;
+  padding: 2rem 0;
+  text-align: left;
+}
+.wp-block-pullquote p {
+  font-size: 1.4rem;
+  line-height: 1.4;
+}
+
+/* ---------- Block: separator (ASCII divider) ---------- */
+
+.wp-block-separator {
+  border: none;
+  height: auto;
+  color: var(--crt-fg-dim);
+  text-align: center;
+  overflow: hidden;
+  margin: 2.5rem 0;
+}
+.wp-block-separator::before {
+  content: "─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─";
+  display: block;
+  color: var(--crt-fg-dim);
+  letter-spacing: 0.2em;
+  white-space: nowrap;
+}
+.wp-block-separator.is-style-ascii-dots::before {
+  content: ". . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .";
+  letter-spacing: 0.4em;
+}
+.wp-block-separator.is-style-ascii-equals::before {
+  content: "===============================================================";
+}
+
+/* ---------- Callout pattern: $ echo ---------- */
+
+.crt-callout {
+  border: 1px solid var(--crt-muted);
+  padding: 1rem 1.25rem;
+  margin: 1.5rem 0;
+  position: relative;
+  background: rgba(255, 176, 0, 0.04);
+}
+.crt-callout::before {
+  content: "$ echo";
+  position: absolute;
+  top: -0.7em;
+  left: 1rem;
+  padding: 0 0.5ch;
+  background: var(--crt-bg);
+  color: var(--crt-accent);
+  font-size: 0.8em;
+  letter-spacing: 0.05em;
+}
+
+/* ---------- File-listing grid (projects) ---------- */
+
+.crt-file-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1rem;
+}
+.crt-file-grid__item {
+  border: 1px solid var(--crt-muted);
+  padding: 1rem;
+  text-decoration: none;
+  color: var(--crt-fg);
+  display: block;
+  transition: background 80ms steps(3);
+}
+.crt-file-grid__item:hover {
+  background: rgba(51, 255, 102, 0.08);
+}
+.crt-file-grid__name {
+  color: var(--crt-accent);
+  margin-bottom: 0.35rem;
+  display: block;
+}
+.crt-file-grid__meta {
+  color: var(--crt-fg-dim);
+  font-size: 0.85em;
+}
+
+/* ---------- Forms & buttons ---------- */
+
+input[type="text"],
+input[type="email"],
+input[type="search"],
+input[type="url"],
+textarea {
+  background: transparent;
+  border: 1px solid var(--crt-muted);
+  color: var(--crt-fg);
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  text-shadow: var(--crt-glow);
+  border-radius: 0;
+}
+input:focus-visible,
+textarea:focus-visible {
+  outline: 1px solid var(--crt-fg);
+  outline-offset: 1px;
+}
+
+.wp-block-button__link,
+button,
+input[type="submit"] {
+  background: transparent;
+  color: var(--crt-fg);
+  border: 1px solid var(--crt-fg);
+  padding: 0.5rem 1.25rem;
+  font: inherit;
+  text-shadow: var(--crt-glow);
+  border-radius: 0;
+  cursor: pointer;
+  transition: background 60ms steps(2);
+}
+.wp-block-button__link::before,
+button::before,
+input[type="submit"]::before {
+  content: "[ ";
+  color: var(--crt-fg-dim);
+}
+.wp-block-button__link::after,
+button::after,
+input[type="submit"]::after {
+  content: " ]";
+  color: var(--crt-fg-dim);
+}
+.wp-block-button__link:hover,
+button:hover,
+input[type="submit"]:hover {
+  background: var(--crt-fg);
+  color: var(--crt-bg);
+  text-shadow: none;
+}
+
+/* ---------- Header / footer ---------- */
+
+.crt-site-header {
+  border-bottom: 1px dashed var(--crt-muted);
+  padding-bottom: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+.crt-site-footer {
+  border-top: 1px dashed var(--crt-muted);
+  padding-top: 1rem;
+  margin-top: 3rem;
+  color: var(--crt-fg-dim);
+  font-size: 0.9em;
+}
+
+/* ---------- Post meta ---------- */
+
+.crt-post-meta {
+  color: var(--crt-fg-dim);
+  font-size: 0.9em;
+  margin-bottom: 1.5rem;
+}
+.crt-post-meta span + span::before {
+  content: " · ";
+  color: var(--crt-muted);
+  padding-inline: 0.5ch;
+}
+
+/* ---------- Images ---------- */
+
+.wp-block-image img {
+  border: 1px solid var(--crt-muted);
+  filter: saturate(0.7) hue-rotate(60deg) brightness(0.9) contrast(1.1);
+  mix-blend-mode: screen;
+}
+
+/* ---------- External links as "symlinks" ----------
+   Any <a> in nav with a different host than the site renders like:
+       linkedin → in.linkedin.com
+   With an `l` permission letter glyph and arrow, in a distinct cyan tone.
+   Pure CSS — no JS needed. */
+
+.crt-symlink-host {
+  color: var(--crt-fg-dim);
+  font-size: 0.85em;
+  margin-left: 0.4ch;
+}
+
+.wp-block-navigation a.crt-symlink {
+  color: #66ddff;
+}
+body.theme-amber .wp-block-navigation a.crt-symlink { color: #ffd87a; }
+body.theme-modern .wp-block-navigation a.crt-symlink { color: #79c0ff; }
+
+.wp-block-navigation a.crt-symlink::before {
+  content: "l ";
+  color: var(--crt-fg-dim);
+  font-size: 0.85em;
+  letter-spacing: 0.05em;
+}
+.wp-block-navigation a.crt-symlink::after {
+  content: " → ";
+  color: var(--crt-fg-dim);
+  margin-inline: 0.2ch;
+}
+.wp-block-navigation a.crt-symlink:hover {
+  background: #66ddff;
+  color: var(--crt-bg);
+  text-shadow: none;
+}
+
+/* ---------- Pagination ---------- */
+
+.wp-block-query-pagination {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--crt-muted);
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  color: var(--crt-fg-dim);
+}
+.wp-block-query-pagination a {
+  text-decoration: none;
+  color: var(--crt-accent);
+}
+.wp-block-query-pagination a:hover {
+  background: var(--crt-accent);
+  color: var(--crt-bg);
+}
+
+/* ---------- 404-ish blocks if used elsewhere ---------- */
+
+.crt-404 {
+  text-align: left;
+  padding: 2rem 0;
+}
+.crt-404__cmd {
+  color: var(--crt-fg-dim);
+  margin-bottom: 1rem;
+}
+.crt-404__msg {
+  color: var(--crt-accent);
+  margin-bottom: 1.5rem;
+}

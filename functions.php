@@ -1,0 +1,204 @@
+<?php
+/**
+ * CRT Phosphor — functions.php
+ *
+ * Bulk of the theme lives in theme.json + block templates. This file:
+ *  - Loads the theme stylesheet and the CRT JS (cursor, typewriter, noise).
+ *  - Registers a pattern category.
+ *  - Registers block styles used by patterns (ASCII divider variants).
+ *  - Adds small helper shortcodes for the `ls -la` homepage pattern.
+ *
+ * @package CRT_Phosphor
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
+if ( ! defined( 'CRT_PHOSPHOR_VERSION' ) ) {
+    define( 'CRT_PHOSPHOR_VERSION', '0.0.7' );
+}
+
+/* -------------------------------------------------------------------------
+ * Theme setup
+ * ------------------------------------------------------------------------- */
+
+add_action( 'after_setup_theme', function () {
+    add_theme_support( 'wp-block-styles' );
+    add_theme_support( 'editor-styles' );
+    add_theme_support( 'responsive-embeds' );
+    add_theme_support( 'html5', array( 'search-form', 'comment-form', 'comment-list', 'gallery', 'caption', 'style', 'script' ) );
+    add_theme_support( 'post-thumbnails' );
+    add_theme_support( 'title-tag' );
+    add_theme_support( 'menus' );
+
+    add_editor_style( 'style.css' );
+
+    // Register a "primary" location so existing Classic Menus assigned to
+    // this location are auto-imported by the wp:navigation block on first
+    // render. Without this, the block renders as a placeholder.
+    register_nav_menus( array(
+        'primary' => __( 'Primary', 'crt-phosphor' ),
+        'social'  => __( 'Social', 'crt-phosphor' ),
+    ) );
+
+    load_theme_textdomain( 'crt-phosphor', get_template_directory() . '/languages' );
+} );
+
+/* -------------------------------------------------------------------------
+ * Navigation fallback
+ *
+ * When a wp:navigation block is empty AND no wp_navigation post exists yet,
+ * WordPress will use this filter's return value as the fallback. We try, in
+ * order:
+ *   1. The Classic Menu assigned to the "primary" location
+ *   2. The Classic Menu assigned to any location
+ *   3. The site's page list
+ * This makes the theme respect existing menus on activation without the
+ * user touching the Site Editor.
+ * ------------------------------------------------------------------------- */
+
+add_filter( 'block_core_navigation_render_fallback', function ( $fallback ) {
+
+    // 1. Try the assigned "primary" classic menu.
+    $locations = get_nav_menu_locations();
+    $menu_id   = 0;
+
+    if ( ! empty( $locations['primary'] ) ) {
+        $menu_id = (int) $locations['primary'];
+    } elseif ( ! empty( $locations ) ) {
+        $menu_id = (int) reset( $locations );
+    }
+
+    if ( $menu_id ) {
+        $items = wp_get_nav_menu_items( $menu_id );
+        if ( $items ) {
+            $inner = '';
+            foreach ( $items as $item ) {
+                $inner .= sprintf(
+                    '<!-- wp:navigation-link {"label":%1$s,"url":%2$s,"kind":"custom","isTopLevelLink":true} /-->',
+                    wp_json_encode( $item->title ),
+                    wp_json_encode( $item->url )
+                );
+            }
+            return $inner;
+        }
+    }
+
+    // 2. Otherwise, fall through to core's default (page list).
+    return $fallback;
+}, 10, 1 );
+
+/* Make sure the page-list fallback (last resort) is allowed. */
+add_filter( 'block_core_navigation_render_inner_blocks', function ( $inner_blocks ) {
+    return $inner_blocks;
+} );
+
+/* -------------------------------------------------------------------------
+ * Enqueue
+ * ------------------------------------------------------------------------- */
+
+add_action( 'wp_enqueue_scripts', function () {
+    wp_enqueue_style(
+        'crt-phosphor',
+        get_stylesheet_uri(),
+        array(),
+        CRT_PHOSPHOR_VERSION
+    );
+
+    wp_enqueue_script(
+        'crt-phosphor-effects',
+        get_theme_file_uri( '/assets/js/crt.js' ),
+        array(),
+        CRT_PHOSPHOR_VERSION,
+        true
+    );
+} );
+
+/* -------------------------------------------------------------------------
+ * Pattern category
+ * ------------------------------------------------------------------------- */
+
+add_action( 'init', function () {
+    if ( function_exists( 'register_block_pattern_category' ) ) {
+        register_block_pattern_category(
+            'crt-phosphor',
+            array( 'label' => __( 'CRT Phosphor', 'crt-phosphor' ) )
+        );
+    }
+} );
+
+/* -------------------------------------------------------------------------
+ * Block styles — ASCII divider variants on core/separator
+ * ------------------------------------------------------------------------- */
+
+add_action( 'init', function () {
+    if ( ! function_exists( 'register_block_style' ) ) {
+        return;
+    }
+    register_block_style( 'core/separator', array(
+        'name'  => 'ascii-dots',
+        'label' => __( 'ASCII · · ·', 'crt-phosphor' ),
+    ) );
+    register_block_style( 'core/separator', array(
+        'name'  => 'ascii-equals',
+        'label' => __( 'ASCII = = =', 'crt-phosphor' ),
+    ) );
+    register_block_style( 'core/group', array(
+        'name'  => 'crt-callout',
+        'label' => __( 'Echo callout', 'crt-phosphor' ),
+    ) );
+    register_block_style( 'core/group', array(
+        'name'  => 'crt-file-grid',
+        'label' => __( 'File grid', 'crt-phosphor' ),
+    ) );
+} );
+
+/* -------------------------------------------------------------------------
+ * Body classes — enables CRT curvature + noise layer markup.
+ * ------------------------------------------------------------------------- */
+
+add_filter( 'body_class', function ( $classes ) {
+    $classes[] = 'crt-curvature';
+    return $classes;
+} );
+
+add_action( 'wp_body_open', function () {
+    echo '<div class="crt-noise" aria-hidden="true"></div>';
+    // Inline SVG filter target for curvature — cheap, stays in DOM.
+    echo '<svg aria-hidden="true" width="0" height="0" style="position:absolute">'
+        . '<filter id="crt-curve"><feGaussianBlur stdDeviation="0.3"/></filter>'
+        . '</svg>';
+} );
+
+/* -------------------------------------------------------------------------
+ * Helper: fake `ls -la` permissions string.
+ * Used by the ls-posts pattern via a tiny shortcode so each post row
+ * looks like a real file listing.
+ * ------------------------------------------------------------------------- */
+
+add_shortcode( 'crt_ls_perms', function () {
+    return '<span class="crt-ls__perms">-rw-r--r--</span>';
+} );
+
+add_shortcode( 'crt_ls_owner', function () {
+    return '<span class="crt-ls__links">1</span> '
+         . '<span class="crt-ls__owner">' . esc_html( wp_get_current_user()->user_login ?: 'root' ) . '</span>';
+} );
+
+/* Always-current year for the footer (avoids wp:post-date pulling the first
+ * post's year on archive pages). Use [crt_year] in any block. */
+add_shortcode( 'crt_year', function () {
+    return esc_html( gmdate( 'Y' ) );
+} );
+
+/* Make sure shortcodes inside post_content / template parts are processed.
+ * (Block templates run shortcodes by default, but be explicit.) */
+add_filter( 'render_block', function ( $block_content, $block ) {
+    if ( false !== strpos( $block_content, '[crt_year]' )
+      || false !== strpos( $block_content, '[crt_ls_perms]' )
+      || false !== strpos( $block_content, '[crt_ls_owner]' ) ) {
+        return do_shortcode( $block_content );
+    }
+    return $block_content;
+}, 10, 2 );
