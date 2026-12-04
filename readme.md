@@ -12,6 +12,12 @@ A WordPress block theme inspired by monochrome CRT terminals — green phosphor 
 - **Block patterns** — home intro, see-also (blogroll), terminal code, echo callout, cat quote, ascii divider, file grid, whoami
 - **Respects `prefers-reduced-motion`** — flicker and animation disabled for accessibility
 
+## Screenshots
+
+| Homepage | /blog/ | A post | whoami |
+| --- | --- | --- | --- |
+| ![Homepage](screenshots/home.png) | ![Blog](screenshots/blog.png) | ![Post](screenshots/post.png) | ![whoami](screenshots/whoami.png) |
+
 ## Install
 
 1. Download the zip (or `git clone` this repo)
