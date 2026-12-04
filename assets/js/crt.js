@@ -91,3 +91,18 @@
     }
   } catch (e) { /* sessionStorage disabled — skip silently */ }
 })();
+
+/* ---------- Clickable `ls -la` rows ----------
+   The post-title anchor only covers the title text; make the whole row
+   clickable so users can click perms/links/date too. */
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('.crt-ls__row').forEach(function (row) {
+    var link = row.querySelector('a');
+    if (!link || !link.href) return;
+    row.style.cursor = 'pointer';
+    row.addEventListener('click', function (e) {
+      if (e.target.closest('a')) return; // real anchor handles itself
+      window.location.href = link.href;
+    });
+  });
+})();

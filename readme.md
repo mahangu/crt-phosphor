@@ -57,3 +57,11 @@ GPL-2.0-or-later. See `LICENSE`.
 
 - [JetBrains Mono](https://www.jetbrains.com/lp/mono/) — OFL 1.1
 - Built with a lot of help from Claude
+
+## Changelog
+
+- **0.0.11** — release: `/blog/` renders the same `ls -la posts/` listing as the homepage (`templates/page-blog.html`); whoami `cat<p>.md` title fix; top link bar opens in new windows; `total` line derived from the query instead of a hardcoded 8; `ls -la posts/` block given its own dashed borders; bottom footer dots removed; footer links to the GitHub repo.
+- **0.0.10** — `ls -la posts/` rows become full-row clickable via `crt.js` (row click opens the post).
+- **0.0.9** — ls-la listing: wrapped titles, widened category column (removed), current bio in home-intro
+- **0.0.8** — cleanup pass: keyboard `:focus-visible` outlines for links/buttons/nav/grid items, contrast bumps
+  (modern dim `#6a7684 → #8b98a8`, amber dim `#a06600 → #b07800`, both ≥ 4.5:1), remove dead `.DS_Store`, `.omc/` ignored.

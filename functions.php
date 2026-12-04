@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! defined( 'CRT_PHOSPHOR_VERSION' ) ) {
-    define( 'CRT_PHOSPHOR_VERSION', '0.0.7' );
+    define( 'CRT_PHOSPHOR_VERSION', '0.0.11' );
 }
 
 /* -------------------------------------------------------------------------
@@ -192,12 +192,31 @@ add_shortcode( 'crt_year', function () {
     return esc_html( gmdate( 'Y' ) );
 } );
 
+/*
+ * [crt_ls_total] — real total for the `ls -la posts/` header.
+ * Counts published posts so the line means something real.
+ */
+add_shortcode( 'crt_ls_total', function () {
+    $count = wp_count_posts( 'post' )->publish;
+    return esc_html( 'total ' . $count );
+} );
+
+/*
+ * [crt_cat_md] — filename line for `~$ cat <Page>.md` prompt on pages.
+ * Pages carry no file name in the block, so we derive it from the title.
+ */
+add_shortcode( 'crt_cat_md', function () {
+    return esc_html( get_the_title() ) . '.md';
+} );
+
 /* Make sure shortcodes inside post_content / template parts are processed.
  * (Block templates run shortcodes by default, but be explicit.) */
 add_filter( 'render_block', function ( $block_content, $block ) {
     if ( false !== strpos( $block_content, '[crt_year]' )
       || false !== strpos( $block_content, '[crt_ls_perms]' )
-      || false !== strpos( $block_content, '[crt_ls_owner]' ) ) {
+      || false !== strpos( $block_content, '[crt_ls_owner]' )
+      || false !== strpos( $block_content, '[crt_ls_total]' )
+      || false !== strpos( $block_content, '[crt_cat_md]' ) ) {
         return do_shortcode( $block_content );
     }
     return $block_content;

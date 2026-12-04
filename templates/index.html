@@ -5,12 +5,12 @@
 
 	<!-- wp:pattern {"slug":"crt-phosphor/home-intro"} /-->
 
-	<!-- wp:heading {"level":2,"className":"crt-ls__header","style":{"typography":{"fontSize":"1rem","fontWeight":"400"}}} -->
-	<h2 class="wp-block-heading crt-ls__header has-text-color" style="font-size:1rem;font-weight:400"><span class="crt-prompt__user">mahangu@wordpress</span><span class="crt-prompt__sym">:</span><span class="crt-prompt__path">~/blog</span><span class="crt-prompt__sym">$</span> ls -la posts/</h2>
+	<!-- wp:heading {"level":2,"className":"crt-ls__prompt","style":{"typography":{"fontSize":"1rem","fontWeight":"400"}}} -->
+	<h2 class="wp-block-heading crt-ls__prompt has-text-color" style="font-size:1rem;font-weight:400;color:var(--crt-fg-dim)"><span class="crt-prompt__user">mahangu@wordpress</span><span class="crt-prompt__sym">:</span><span class="crt-prompt__path">~/blog</span><span class="crt-prompt__sym">$</span> ls -la posts/</h2>
 	<!-- /wp:heading -->
 
 	<!-- wp:paragraph {"className":"crt-ls__header","style":{"typography":{"fontSize":"0.875rem"}}} -->
-	<p class="crt-ls__header has-small-font-size">total <!-- wp:post-date {"format":"U"} /--></p>
+	<p class="crt-ls__header has-small-font-size">[crt_ls_total]</p>
 	<!-- /wp:paragraph -->
 
 	<!-- wp:query {"queryId":1,"query":{"perPage":10,"pages":0,"offset":0,"postType":"post","order":"desc","orderBy":"date","inherit":true}} -->
@@ -30,7 +30,6 @@
 
 				<!-- wp:post-date {"format":"M d H:i","className":"crt-ls__date"} /-->
 
-				<!-- wp:post-terms {"term":"category","className":"crt-ls__size","prefix":"[","suffix":"]"} /-->
 
 				<!-- wp:post-title {"level":3,"isLink":true,"className":"crt-ls__name","style":{"typography":{"fontSize":"1rem","fontWeight":"400","lineHeight":"1.75"}}} /-->
 			</div>

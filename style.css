@@ -7,7 +7,7 @@ Description: A full-site-editing WordPress theme for personal blogs with a heavy
 Requires at least: 6.4
 Tested up to: 6.5
 Requires PHP: 7.4
-Version: 0.0.7
+Version: 0.0.11
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: crt-phosphor
@@ -210,12 +210,18 @@ a {
   text-underline-offset: 3px;
   text-decoration-thickness: 1px;
 }
-a:hover,
+a:hover {
+  background: var(--crt-accent);
+  color: var(--crt-bg);
+  text-shadow: none;
+}
+/* Keyboard users get a visible outline instead of relying on color alone. */
 a:focus-visible {
   background: var(--crt-accent);
   color: var(--crt-bg);
   text-shadow: none;
-  outline: none;
+  outline: 2px dashed var(--crt-fg);
+  outline-offset: 2px;
 }
 
 /* ---------- Shell prompt ---------- */
@@ -233,29 +239,60 @@ a:focus-visible {
   font-family: "JetBrains Mono", monospace;
   line-height: 1.75;
 }
+.crt-ls__prompt {
+  font-weight: 400;
+  border-top: 1px dashed var(--crt-muted);
+  padding-top: 1.5rem;
+  margin-top: 2.5rem;
+  margin-bottom: 0.75rem;
+  font-size: 1rem;
+}
 .crt-ls__header {
   color: var(--crt-fg-dim);
-  border-bottom: 1px dashed var(--crt-muted);
-  padding-bottom: 0.5rem;
   margin-bottom: 1rem;
 }
-.crt-ls__row {
-  display: grid;
-  grid-template-columns: 10ch 4ch 12ch 10ch 1fr;
-  gap: 1.5ch;
+.wp-block-group.crt-ls__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 1.5ch;
   padding: 0.15rem 0;
+}
+.wp-block-group.crt-ls__row > * {
+  min-width: 0;
+}
+.crt-ls__perms,
+.crt-ls__links,
+.crt-ls__date {
+  flex: 0 0 auto;
   white-space: nowrap;
+}
+.crt-ls__perms,
+.crt-ls__links,
+.crt-ls__date {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.crt-ls__row > * {
-  overflow: hidden;
-  text-overflow: ellipsis;
+.crt-ls__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.crt-ls__name a {
+  display: inline;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.crt-ls__row h3::before {
+  content: none;
 }
 .crt-ls__perms { color: var(--crt-fg-dim); }
 .crt-ls__links { color: var(--crt-fg-dim); text-align: right; }
 .crt-ls__date  { color: var(--crt-fg-dim); }
-.crt-ls__size  { color: var(--crt-fg-dim); text-align: right; }
 .crt-ls__name a {
   color: var(--crt-fg);
   text-decoration: none;
@@ -271,17 +308,19 @@ a:focus-visible {
 }
 
 @media (max-width: 640px) {
-  .crt-ls__row {
-    grid-template-columns: 1fr;
+  .wp-block-group.crt-ls__row {
     gap: 0;
     white-space: normal;
     padding: 0.5rem 0;
     border-bottom: 1px dashed var(--crt-muted);
   }
-  .crt-ls__perms, .crt-ls__links, .crt-ls__date, .crt-ls__size {
+  .crt-ls__perms, .crt-ls__links, .crt-ls__date {
     display: inline;
     margin-right: 1ch;
     font-size: 0.85em;
+  }
+  .crt-ls__name {
+    white-space: normal;
   }
 }
 
@@ -431,6 +470,10 @@ blockquote.wp-block-quote {
 .crt-file-grid__item:hover {
   background: rgba(51, 255, 102, 0.08);
 }
+.crt-file-grid__item:focus-visible {
+  outline: 1px dashed var(--crt-accent);
+  outline-offset: 2px;
+}
 .crt-file-grid__name {
   color: var(--crt-accent);
   margin-bottom: 0.35rem;
@@ -493,6 +536,12 @@ input[type="submit"]:hover {
   background: var(--crt-fg);
   color: var(--crt-bg);
   text-shadow: none;
+}
+.wp-block-button__link:focus-visible,
+button:focus-visible,
+input[type="submit"]:focus-visible {
+  outline: 2px dashed var(--crt-fg);
+  outline-offset: 2px;
 }
 
 /* ---------- Header / footer ---------- */
@@ -564,6 +613,10 @@ body.theme-modern .wp-block-navigation a.crt-symlink { color: #79c0ff; }
   background: #66ddff;
   color: var(--crt-bg);
   text-shadow: none;
+}
+.wp-block-navigation a.crt-symlink:focus-visible {
+  outline: 2px dashed #66ddff;
+  outline-offset: 2px;
 }
 
 /* ---------- Pagination ---------- */

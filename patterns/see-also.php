@@ -15,13 +15,14 @@
 
 	<!-- wp:html -->
 	<div class="crt-file-grid">
-		<a class="crt-file-grid__item" href="https://bombaypirate.com"><span class="crt-file-grid__name">aditya_kane/</span><span class="crt-file-grid__meta">bombaypirate.com</span></a>
-		<a class="crt-file-grid__item" href="https://anyaratnayaka.com/"><span class="crt-file-grid__name">anya_ratnayaka/</span><span class="crt-file-grid__meta">anyaratnayaka.com</span></a>
-		<a class="crt-file-grid__item" href="https://karen.blog/"><span class="crt-file-grid__name">karen_arnold/</span><span class="crt-file-grid__meta">karen.blog</span></a>
-		<a class="crt-file-grid__item" href="https://fullstackleader.blog/"><span class="crt-file-grid__name">lance_willet/</span><span class="crt-file-grid__meta">fullstackleader.blog</span></a>
-		<a class="crt-file-grid__item" href="https://ma.tt/"><span class="crt-file-grid__name">matt_mullenweg/</span><span class="crt-file-grid__meta">ma.tt</span></a>
-		<a class="crt-file-grid__item" href="https://pyjammy.blog/"><span class="crt-file-grid__name">pam_kocke/</span><span class="crt-file-grid__meta">pyjammy.blog</span></a>
-		<a class="crt-file-grid__item" href="https://www.senistudioslk.com/"><span class="crt-file-grid__name">shahdia_jamaldeen/</span><span class="crt-file-grid__meta">senistudioslk.com</span></a>
+		<a class="crt-file-grid__item" href="https://bombaypirate.com" target="_blank" rel="noopener noreferrer"><span class="crt-file-grid__name">aditya_kane/</span><span class="crt-file-grid__meta">bombaypirate.com</span></a>
+		<a class="crt-file-grid__item" href="https://anyaratnayaka.com/" target="_blank" rel="noopener noreferrer"><span class="crt-file-grid__name">anya_ratnayaka/</span><span class="crt-file-grid__meta">anyaratnayaka.com</span></a>
+		<a class="crt-file-grid__item" href="https://deborahbeckett.com/" target="_blank" rel="noopener noreferrer"><span class="crt-file-grid__name">deborah_beckett/</span><span class="crt-file-grid__meta">deborahbeckett.com</span></a>
+		<a class="crt-file-grid__item" href="https://karen.blog/" target="_blank" rel="noopener noreferrer"><span class="crt-file-grid__name">karen_arnold/</span><span class="crt-file-grid__meta">karen.blog</span></a>
+		<a class="crt-file-grid__item" href="https://fullstackleader.blog/" target="_blank" rel="noopener noreferrer"><span class="crt-file-grid__name">lance_willet/</span><span class="crt-file-grid__meta">fullstackleader.blog</span></a>
+		<a class="crt-file-grid__item" href="https://ma.tt/" target="_blank" rel="noopener noreferrer"><span class="crt-file-grid__name">matt_mullenweg/</span><span class="crt-file-grid__meta">ma.tt</span></a>
+		<a class="crt-file-grid__item" href="https://pyjammy.blog/" target="_blank" rel="noopener noreferrer"><span class="crt-file-grid__name">pam_kocke/</span><span class="crt-file-grid__meta">pyjammy.blog</span></a>
+		<a class="crt-file-grid__item" href="https://www.senistudioslk.com/" target="_blank" rel="noopener noreferrer"><span class="crt-file-grid__name">shahdia_jamaldeen/</span><span class="crt-file-grid__meta">senistudioslk.com</span></a>
 	</div>
 	<!-- /wp:html -->
 

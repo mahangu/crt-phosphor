@@ -1,0 +1,55 @@
+<!-- wp:template-part {"slug":"header","tagName":"header"} /-->
+
+<!-- wp:group {"tagName":"main","layout":{"type":"constrained"}} -->
+<main class="wp-block-group">
+
+	<!-- wp:heading {"level":2,"className":"crt-ls__prompt","style":{"typography":{"fontSize":"1rem","fontWeight":"400"}}} -->
+	<h2 class="wp-block-heading crt-ls__prompt has-text-color" style="font-size:1rem;font-weight:400;color:var(--crt-fg-dim)"><span class="crt-prompt__user">mahangu@wordpress</span><span class="crt-prompt__sym">:</span><span class="crt-prompt__path">~/blog</span><span class="crt-prompt__sym">$</span> ls -la posts/</h2>
+	<!-- /wp:heading -->
+
+	<!-- wp:paragraph {"className":"crt-ls__header","style":{"typography":{"fontSize":"0.875rem"}}} -->
+	<p class="crt-ls__header has-small-font-size">[crt_ls_total]</p>
+	<!-- /wp:paragraph -->
+
+	<!-- wp:query {"queryId":1,"query":{"perPage":10,"pages":0,"offset":0,"postType":"post","order":"desc","orderBy":"date","inherit":false}} -->
+	<div class="wp-block-query">
+
+		<!-- wp:post-template -->
+
+			<!-- wp:group {"className":"crt-ls__row","layout":{"type":"default"}} -->
+			<div class="wp-block-group crt-ls__row">
+				<!-- wp:paragraph {"className":"crt-ls__perms"} -->
+				<p class="crt-ls__perms">-rw-r--r--</p>
+				<!-- /wp:paragraph -->
+
+				<!-- wp:paragraph {"className":"crt-ls__links"} -->
+				<p class="crt-ls__links">1</p>
+				<!-- /wp:paragraph -->
+
+				<!-- wp:post-date {"format":"M d H:i","className":"crt-ls__date"} /-->
+
+
+				<!-- wp:post-title {"level":3,"isLink":true,"className":"crt-ls__name","style":{"typography":{"fontSize":"1rem","fontWeight":"400","lineHeight":"1.75"}}} /-->
+			</div>
+			<!-- /wp:group -->
+
+		<!-- /wp:post-template -->
+
+		<!-- wp:query-pagination -->
+			<!-- wp:query-pagination-previous {"label":"← prev"} /-->
+			<!-- wp:query-pagination-next {"label":"next →"} /-->
+		<!-- /wp:query-pagination -->
+
+		<!-- wp:query-no-results -->
+			<!-- wp:paragraph -->
+			<p>ls: cannot access 'posts/': No such file or directory</p>
+			<!-- /wp:paragraph -->
+		<!-- /wp:query-no-results -->
+
+	</div>
+	<!-- /wp:query -->
+
+</main>
+<!-- /wp:group -->
+
+<!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->
