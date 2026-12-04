@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! defined( 'CRT_PHOSPHOR_VERSION' ) ) {
-    define( 'CRT_PHOSPHOR_VERSION', '0.0.11' );
+    define( 'CRT_PHOSPHOR_VERSION', '0.0.12' );
 }
 
 /* -------------------------------------------------------------------------
@@ -73,12 +73,23 @@ add_filter( 'block_core_navigation_render_fallback', function ( $fallback ) {
     if ( $menu_id ) {
         $items = wp_get_nav_menu_items( $menu_id );
         if ( $items ) {
-            $inner = '';
+            $inner    = '';
+            $site_host = wp_parse_url( home_url(), PHP_URL_HOST );
             foreach ( $items as $item ) {
+                $args = array(
+                    'label'          => $item->title,
+                    'url'            => $item->url,
+                    'kind'           => 'custom',
+                    'isTopLevelLink' => true,
+                );
+                $item_host = wp_parse_url( $item->url, PHP_URL_HOST );
+                if ( $item_host && $site_host && $item_host !== $site_host ) {
+                    $args['opensInNewTab'] = true;
+                    $args['rel']           = 'noopener noreferrer';
+                }
                 $inner .= sprintf(
-                    '<!-- wp:navigation-link {"label":%1$s,"url":%2$s,"kind":"custom","isTopLevelLink":true} /-->',
-                    wp_json_encode( $item->title ),
-                    wp_json_encode( $item->url )
+                    '<!-- wp:navigation-link %1$s /-->',
+                    wp_json_encode( $args )
                 );
             }
             return $inner;
@@ -89,10 +100,44 @@ add_filter( 'block_core_navigation_render_fallback', function ( $fallback ) {
     return $fallback;
 }, 10, 1 );
 
-/* Make sure the page-list fallback (last resort) is allowed. */
+/* Open external navigation links in a new tab, no matter how the nav is
+ * rendered (navigation post, classic menu, or the WP_Block_List fallback).
+ * This filter runs after inner blocks are built, so it covers all paths. */
 add_filter( 'block_core_navigation_render_inner_blocks', function ( $inner_blocks ) {
+    if ( ! $inner_blocks instanceof WP_Block_List ) {
+        return $inner_blocks;
+    }
+
+    $site_host = wp_parse_url( home_url(), PHP_URL_HOST );
+
+    $walk = function ( $list ) use ( &$walk, $site_host ) {
+        foreach ( $list as $block ) {
+            if ( ! $block instanceof WP_Block ) {
+                continue;
+            }
+            if ( 'core/navigation-link' === $block->name ) {
+                $url  = $block->parsed_block['attrs']['url'] ?? '';
+                $host = $url ? wp_parse_url( $url, PHP_URL_HOST ) : null;
+                if ( $host && $site_host && $host !== $site_host ) {
+                    $block->parsed_block['attrs']['opensInNewTab'] = true;
+                    $rel = trim( (string) ( $block->parsed_block['attrs']['rel'] ?? '' ) );
+                    if ( false === strpos( $rel, 'noopener' ) ) {
+                        $rel = trim( $rel . ' noopener noreferrer' );
+                    }
+                    $block->parsed_block['attrs']['rel'] = $rel;
+                }
+            }
+            // Recurse into nested blocks (e.g. navigation-submenu > navigation-link).
+            if ( ! empty( $block->parsed_block['innerBlocks'] ) ) {
+                $walk( $block->inner_blocks );
+            }
+        }
+    };
+
+    $walk( $inner_blocks );
+
     return $inner_blocks;
-} );
+}, 10, 1 );
 
 /* -------------------------------------------------------------------------
  * Enqueue

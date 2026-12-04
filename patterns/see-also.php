@@ -22,7 +22,9 @@
 		<a class="crt-file-grid__item" href="https://fullstackleader.blog/" target="_blank" rel="noopener noreferrer"><span class="crt-file-grid__name">lance_willet/</span><span class="crt-file-grid__meta">fullstackleader.blog</span></a>
 		<a class="crt-file-grid__item" href="https://ma.tt/" target="_blank" rel="noopener noreferrer"><span class="crt-file-grid__name">matt_mullenweg/</span><span class="crt-file-grid__meta">ma.tt</span></a>
 		<a class="crt-file-grid__item" href="https://pyjammy.blog/" target="_blank" rel="noopener noreferrer"><span class="crt-file-grid__name">pam_kocke/</span><span class="crt-file-grid__meta">pyjammy.blog</span></a>
+		<a class="crt-file-grid__item" href="https://remotefrog.com/" target="_blank" rel="noopener noreferrer"><span class="crt-file-grid__name">raul_anton_cuadrado/</span><span class="crt-file-grid__meta">remotefrog.com</span></a>
 		<a class="crt-file-grid__item" href="https://www.senistudioslk.com/" target="_blank" rel="noopener noreferrer"><span class="crt-file-grid__name">shahdia_jamaldeen/</span><span class="crt-file-grid__meta">senistudioslk.com</span></a>
+		<a class="crt-file-grid__item" href="https://chroni.ca/" target="_blank" rel="noopener noreferrer"><span class="crt-file-grid__name">shannon_smith/</span><span class="crt-file-grid__meta">chroni.ca</span></a>
 	</div>
 	<!-- /wp:html -->
 
