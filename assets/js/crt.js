@@ -63,10 +63,12 @@
       }
     });
 
-    // Auto-apply typewriter to the first page title (but not on the
-    // `ls -la` homepage — that'd fight the pattern).
+    // Auto-apply typewriter to the first page title — but never to a
+    // `.wp-block-post-title` that wraps a link (e.g. `ls -la posts/` rows
+    // on /blog/). The typewriter replaces textContent and would strip the
+    // anchor, making the row non-clickable.
     if (!document.body.classList.contains('home')) {
-      var title = document.querySelector('.wp-block-post-title, h1.entry-title, h1.wp-block-heading');
+      var title = document.querySelector('h1.entry-title, h1.wp-block-heading');
       if (title && !title.hasAttribute('data-typewriter') && title.textContent.trim().length < 80) {
         typewrite(title);
       }
