@@ -16,6 +16,7 @@
 	<!-- wp:html -->
 	<div class="crt-file-grid">
 		<a class="crt-file-grid__item" href="https://bombaypirate.com" target="_blank" rel="noopener noreferrer"><span class="crt-file-grid__name">aditya_kane/</span><span class="crt-file-grid__meta">bombaypirate.com</span></a>
+		<a class="crt-file-grid__item" href="https://anandnalya.com" target="_blank" rel="noopener noreferrer"><span class="crt-file-grid__name">anand_nalya/</span><span class="crt-file-grid__meta">anandnalya.com</span></a>
 		<a class="crt-file-grid__item" href="https://anyaratnayaka.com/" target="_blank" rel="noopener noreferrer"><span class="crt-file-grid__name">anya_ratnayaka/</span><span class="crt-file-grid__meta">anyaratnayaka.com</span></a>
 		<a class="crt-file-grid__item" href="https://deborahbeckett.com/" target="_blank" rel="noopener noreferrer"><span class="crt-file-grid__name">deborah_beckett/</span><span class="crt-file-grid__meta">deborahbeckett.com</span></a>
 		<a class="crt-file-grid__item" href="https://karen.blog/" target="_blank" rel="noopener noreferrer"><span class="crt-file-grid__name">karen_arnold/</span><span class="crt-file-grid__meta">karen.blog</span></a>
