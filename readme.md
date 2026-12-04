@@ -1,6 +1,6 @@
 # CRT Phosphor
 
-A WordPress block theme inspired by monochrome CRT terminals. It renders green-on-black with scanlines, a blinking cursor, and terminal-prompt navigation. It is built for [mahangu.org](https://mahangu.org).
+A WordPress block theme inspired by monochrome CRT terminals. It renders green-on-black with scanlines, a blinking cursor, and terminal-prompt navigation. It renders with the classic phosphor-green look, with Amber and Modern Subtle style variations.
 
 ## Features
 
@@ -14,9 +14,11 @@ A WordPress block theme inspired by monochrome CRT terminals. It renders green-o
 
 ## Screenshots
 
-| Homepage | /blog/ | A post |
+| Green (default) | Amber | Modern Subtle |
 | --- | --- | --- |
-| ![Homepage](screenshots/home.png) | ![Blog](screenshots/blog.png) | ![Post](screenshots/post.png) |
+| ![Green](screenshots/green.png) | ![Amber](screenshots/amber.png) | ![Modern Subtle](screenshots/modern.png) |
+
+> Screenshots show the theme rendering a dummy Lorem Ipsum page — not any real site.
 
 ## Install
 
@@ -27,7 +29,7 @@ A WordPress block theme inspired by monochrome CRT terminals. It renders green-o
 
 ## Nav and prompt
 
-- The header prompt reads `mahangu@wordpress:~$ cd ~/ && ls -la`
+- The header prompt reads `you@wordpress:~$ cd ~/ && ls -la`
 - Menu items look like filesystem entries. Use labels like `~/`, `~/blog`, `~/writing`, `linkedin@`, and `github@`
 - Assign the menu in Appearance → Menus to the Primary location
 
@@ -59,7 +61,7 @@ Fonts: JetBrains Mono is bundled under the SIL Open Font License 1.1 — see `as
 
 ## Changelog
 
-- **0.0.12**. The `~/whoami` page template and `whoami` pattern are removed. The `whoami` screenshot is removed; home/blog/post screenshots are kept. External links in the nav now open in new tabs via `block_core_navigation_render_inner_blocks` (covers the navigation post, classic menu, and WP_Block_List fallback paths). JetBrains Mono ships with its OFL 1.1 license (`assets/fonts/JetBrainsMono-OFL.txt`). Version bumped to 0.0.12
+- **0.0.12**. The `~/whoami` page template and `whoami` pattern are removed. Screenshots are now generated from a dummy Lorem Ipsum page (green/amber/modern) instead of a real site. External links in the nav now open in new tabs via `block_core_navigation_render_inner_blocks` (covers the navigation post, classic menu, and WP_Block_List fallback paths). JetBrains Mono ships with its OFL 1.1 license (`assets/fonts/JetBrainsMono-OFL.txt`). Version bumped to 0.0.12
 
 - **0.0.11**. `/blog/` renders the same `ls -la posts/` listing as the homepage (`templates/page-blog.html`). The whoami `cat<p>.md` title bug is fixed. The link bar now opens in new windows. The `total` line derives from the query instead of a hardcoded 8. The `ls -la posts/` block gets its own dashed borders. The bottom footer dots are removed. The footer links GitHub
 - **0.0.10**. `ls -la posts/` rows become full-row clickable via `crt.js`. Clicking a row opens the post
