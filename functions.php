@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! defined( 'CRT_PHOSPHOR_VERSION' ) ) {
-    define( 'CRT_PHOSPHOR_VERSION', '0.0.12' );
+    define( 'CRT_PHOSPHOR_VERSION', '0.0.13' );
 }
 
 /* -------------------------------------------------------------------------
