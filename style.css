@@ -700,10 +700,6 @@ body.theme-modern .wp-block-navigation a.crt-symlink { color: #79c0ff; }
   border-color: transparent;
   background: var(--crt-fg-dim);
 }
-.crt-style-picker__btn--auto {
-  font-weight: 700;
-  border-style: dashed;
-}
 
 /* Hover/focus affordance on ls -la rows.
    Constant 1.5ch left padding keeps the layout stable; the "> " cursor is

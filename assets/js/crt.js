@@ -10,7 +10,7 @@
 (function () {
   'use strict';
 
-  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var reduced = (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) || false;
 
   // Ensure a .crt-noise layer exists even on older WP versions that don't
   // fire wp_body_open for us.
@@ -154,7 +154,9 @@ document.addEventListener('DOMContentLoaded', function () {
    modern) without touching Site Editor. A compact row of swatches placed
    inside the header (below the nav) instead of a fixed pill that clashed
    with the WordPress.com subscribe button. `?theme=amber` in the URL selects
-   the variation on load; the choice persists in localStorage. */
+   the variation on load; the choice persists in localStorage. The site's
+   saved style (green) is the highlighted default — picking it clears the
+   stored override, matching the no-override behavior. */
 (function () {
   'use strict';
 
@@ -199,7 +201,8 @@ document.addEventListener('DOMContentLoaded', function () {
       extra: 'body { text-shadow: none; } body::after { animation: none; opacity: 0.4; } .crt-noise { display: none; }'
     }
   };
-  var ORDER = ['auto', 'green', 'amber', 'modern'];
+  var ORDER = ['green', 'amber', 'modern'];
+  var DEFAULT_THEME = 'green';
   var STORAGE = 'crt-theme';
 
   var current = load();
@@ -212,14 +215,14 @@ document.addEventListener('DOMContentLoaded', function () {
         return fromUrl;
       }
       var saved = localStorage.getItem(STORAGE);
-      return (saved && (saved === 'auto' || THEMES[saved])) ? saved : 'auto';
+      return THEMES[saved] ? saved : DEFAULT_THEME;
     } catch (e) {
-      return 'auto';
+      return DEFAULT_THEME;
     }
   }
   function persist(theme) {
     try {
-      if (theme === 'auto') localStorage.removeItem(STORAGE);
+      if (theme === DEFAULT_THEME) localStorage.removeItem(STORAGE);
       else localStorage.setItem(STORAGE, theme);
     } catch (e) {}
   }
