@@ -11,6 +11,7 @@ A WordPress block theme inspired by monochrome CRT terminals. It renders green-o
 - Custom templates: `index`, `single`, `page`, `archive`, `search`, `404`
 - Block patterns: home intro, see-also (blogroll), terminal code, echo callout, cat quote, ascii divider, file grid
 - Respects `prefers-reduced-motion`. Flicker and animation turn off
+- Visitor-side theme switcher (green → amber → modern), a tiny pill in the corner — applies the saved style variations as a preview without touching Site Editor
 
 ## Screenshots
 

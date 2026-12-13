@@ -108,3 +108,136 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 })();
+
+/* ---------- CRT theme switcher ----------
+   Lets visitors preview the theme's saved style variations (green, amber,
+   modern) without touching Site Editor. Cycles on click:
+   auto → green → amber → modern → auto. Persisted to localStorage.
+   `?theme=amber` in the URL selects the variation on load.
+   A fixed, unobtrusive pill, styled to match the terminal look. */
+(function () {
+  'use strict';
+
+  var THEMES = {
+    green: {
+      root: {
+        '--crt-bg': '#040805',
+        '--crt-fg': '#33ff66',
+        '--crt-fg-dim': '#1fa843',
+        '--crt-accent': '#ffb000',
+        '--crt-muted': '#2a5a36',
+        '--crt-scanline-opacity': '0.18',
+        '--crt-flicker-strength': '0.03',
+        '--crt-glow': '0 0 2px rgba(51,255,102,0.55), 0 0 8px rgba(51,255,102,0.25)'
+      },
+      extra: ''
+    },
+    amber: {
+      root: {
+        '--crt-bg': '#100600',
+        '--crt-fg': '#ffb000',
+        '--crt-fg-dim': '#b07800',
+        '--crt-accent': '#ff7a00',
+        '--crt-muted': '#5a3a00',
+        '--crt-scanline-opacity': '0.18',
+        '--crt-flicker-strength': '0.03',
+        '--crt-glow': '0 0 2px rgba(255,176,0,0.55), 0 0 8px rgba(255,176,0,0.25)'
+      },
+      extra: ''
+    },
+    modern: {
+      root: {
+        '--crt-bg': '#0d0f14',
+        '--crt-fg': '#c9d1d9',
+        '--crt-fg-dim': '#8b98a8',
+        '--crt-accent': '#7ee787',
+        '--crt-muted': '#232a33',
+        '--crt-scanline-opacity': '0.05',
+        '--crt-flicker-strength': '0.005',
+        '--crt-glow': 'none'
+      },
+      extra: 'body { text-shadow: none; } body::after { animation: none; opacity: 0.4; } .crt-noise { display: none; }'
+    }
+  };
+  var ORDER = ['auto', 'green', 'amber', 'modern'];
+  var STORAGE = 'crt-theme';
+
+  var current = load();
+  function load() {
+    try {
+      var u = new URLSearchParams(window.location.search);
+      var fromUrl = u.get('theme');
+      if (fromUrl && THEMES[fromUrl]) {
+        try { localStorage.setItem(STORAGE, fromUrl); } catch (e) {}
+        return fromUrl;
+      }
+      var saved = localStorage.getItem(STORAGE);
+      return (saved && (saved === 'auto' || THEMES[saved])) ? saved : 'auto';
+    } catch (e) {
+      return 'auto';
+    }
+  }
+  function persist(theme) {
+    try {
+      if (theme === 'auto') localStorage.removeItem(STORAGE);
+      else localStorage.setItem(STORAGE, theme);
+    } catch (e) {}
+  }
+
+  function styleTag() {
+    var el = document.getElementById('crt-theme-vars');
+    if (!el) {
+      el = document.createElement('style');
+      el.id = 'crt-theme-vars';
+      document.head.appendChild(el);
+    }
+    return el;
+  }
+
+  function apply(theme) {
+    var css = '';
+    if (THEMES[theme]) {
+      var vars = '';
+      Object.keys(THEMES[theme].root).forEach(function (k) {
+        vars += '  ' + k + ': ' + THEMES[theme].root[k] + ';\n';
+      });
+      css = ':root {\n' + vars + '}\n' + THEMES[theme].extra;
+    }
+    styleTag().textContent = css;
+    var label = document.getElementById('crtThemeLabel');
+    if (label) label.textContent = theme;
+    var btn = document.getElementById('crtThemeSwitcher');
+    if (btn) {
+      btn.setAttribute('aria-label',
+        'CRT theme: ' + theme + '. Switch to the next variation.');
+    }
+  }
+
+  function build() {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'crtThemeSwitcher';
+    btn.className = 'crt-theme-switcher';
+    btn.title = 'Switch CRT theme (auto → green → amber → modern)';
+    btn.innerHTML = '<span class="crt-theme-switcher__prompt">~/</span><span class="crt-theme-switcher__sym">$</span> '
+      + '<span class="crt-theme-switcher__label">theme: <strong id="crtThemeLabel">auto</strong></span>';
+    btn.addEventListener('click', function () {
+      var i = ORDER.indexOf(current);
+      current = ORDER[(i + 1) % ORDER.length];
+      persist(current);
+      apply(current);
+    });
+    (document.body || document.documentElement).appendChild(btn);
+  }
+
+  function init() {
+    build();
+    apply(current);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();

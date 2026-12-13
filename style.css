@@ -653,3 +653,52 @@ body.theme-modern .wp-block-navigation a.crt-symlink { color: #79c0ff; }
   color: var(--crt-accent);
   margin-bottom: 1.5rem;
 }
+
+/* ---------- CRT theme switcher (visitor-side style preview) ---------- */
+.crt-theme-switcher {
+  position: fixed;
+  bottom: 14px;
+  right: 14px;
+  z-index: 10000;
+  background: var(--crt-bg);
+  color: var(--crt-fg-dim);
+  border: 1px solid var(--crt-muted);
+  border-radius: 6px;
+  padding: 0.3rem 0.6rem;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  cursor: pointer;
+  opacity: 0.75;
+  transition: opacity 200ms ease, color 200ms ease, border-color 200ms ease;
+}
+.crt-theme-switcher:hover,
+.crt-theme-switcher:focus-visible {
+  opacity: 1;
+  color: var(--crt-fg);
+  border-color: var(--crt-fg-dim);
+  outline: none;
+}
+.crt-theme-switcher:focus-visible {
+  outline: 2px solid var(--crt-fg);
+  outline-offset: 2px;
+}
+.crt-theme-switcher strong {
+  color: var(--crt-accent);
+  font-weight: 700;
+}
+.crt-theme-switcher__prompt {
+  color: var(--crt-muted);
+}
+.crt-theme-switcher__sym {
+  color: var(--crt-fg-dim);
+}
+
+@media (max-width: 480px) {
+  .crt-theme-switcher {
+    bottom: 10px;
+    right: 10px;
+    font-size: 0.66rem;
+    padding: 0.25rem 0.45rem;
+  }
+}
