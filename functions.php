@@ -247,6 +247,24 @@ add_shortcode( 'crt_ls_total', function () {
 } );
 
 /*
+ * [crt_ls_last] — most recently published post's date, so the
+ * `ls -la posts/` header can say when the blog was last touched.
+ */
+add_shortcode( 'crt_ls_last', function () {
+    $latest = get_posts( array(
+        'post_type'    => 'post',
+        'posts_per_page' => 1,
+        'orderby'      => 'date',
+        'order'        => 'DESC',
+        'post_status'  => 'publish',
+    ) );
+    if ( empty( $latest ) ) {
+        return 'unknown';
+    }
+    return esc_html( get_the_date( 'M j', $latest[0] ) );
+} );
+
+/*
  * [crt_cat_md] — filename line for `~$ cat <Page>.md` prompt on pages.
  * Pages carry no file name in the block, so we derive it from the title.
  */
@@ -261,6 +279,7 @@ add_filter( 'render_block', function ( $block_content, $block ) {
       || false !== strpos( $block_content, '[crt_ls_perms]' )
       || false !== strpos( $block_content, '[crt_ls_owner]' )
       || false !== strpos( $block_content, '[crt_ls_total]' )
+      || false !== strpos( $block_content, '[crt_ls_last]' )
       || false !== strpos( $block_content, '[crt_cat_md]' ) ) {
         return do_shortcode( $block_content );
     }
