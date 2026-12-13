@@ -49,6 +49,22 @@ crt-phosphor/
 └── styles/              # amber + modern variations
 ```
 
+## Content & overrides
+
+This theme is **anonymized** for public release: it ships placeholder content (`Your Name Here`, `you@wordpress`, `jane_doe / example.com`) as placeholders by design.
+
+If you're running it on a site where you want **real** content (e.g. your own blog), do not edit the theme files — that's the wrong layer. Put the content in WordPress.com's database-stored overrides for the template/part:
+
+| Object | What lives there |
+| --- | --- |
+| `crt-phosphor/index` | Home hero / bio block (`crt-home-intro`), `ls -la posts/` section |
+| `crt-phosphor/header` | Prompt (`mahangu@wordpress` style) |
+| `crt-phosphor/footer` | Blogroll (`see-also`), logout line, copyright |
+
+WordPress.com gives a `custom` source precedence over the theme file: at render time the DB content wins, so re-deploying the theme replaces nothing in the live site. Pattern metadata (`patternName`) is stripped from the override so the blocks behave as plain site content, not pattern instances that re-sync from the theme.
+
+Deleting an override silently reverts the object to the theme file — which ships placeholders. Do not delete your overrides in the Site Editor.
+
 ## License
 
 Theme code: GPL-2.0-or-later. See `LICENSE`.
