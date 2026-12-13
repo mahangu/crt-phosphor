@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! defined( 'CRT_PHOSPHOR_VERSION' ) ) {
-    define( 'CRT_PHOSPHOR_VERSION', '0.0.13' );
+    define( 'CRT_PHOSPHOR_VERSION', '0.0.14' );
 }
 
 /* -------------------------------------------------------------------------
@@ -266,7 +266,7 @@ add_shortcode( 'crt_ls_last', function () {
 
 /*
  * [crt_status] — one-line live status for the footer:
- * "status: 7 posts · last updated Nov 22 · theme v0.0.13".
+ * "status: 7 posts · last updated Nov 22 · theme v0.0.14".
  */
 add_shortcode( 'crt_status', function () {
     $count = wp_count_posts( 'post' )->publish;

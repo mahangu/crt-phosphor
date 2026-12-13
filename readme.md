@@ -80,6 +80,8 @@ Fonts: JetBrains Mono is bundled under the SIL Open Font License 1.1 — see `as
 
 ## Changelog
 
+- **0.0.14**. The footer shows a live `[crt_status]` line (`status: N posts · last updated … · theme v0.0.14`). The old fixed theme-switcher pill is replaced by a `~/style:` swatch row inside the header (auto / green / amber / modern), and the `ls -la` rows are keyboard-focusable (`tabindex`, `role="link"`, `aria-label`, Enter/Space to open). A first-load boot log replaces the white power-on flash. Search renders a static `grep -r "posts/"` prompt. Theme bumped to 0.0.14
+
 - **0.0.13**. Header metadata is no longer placeholder: `Theme URI` now points at the public repository, and `Author`/`Author URI` are filled in instead of `Personal Blog`/`example.com`. `Tested up to` is raised from 6.5 to 7.2 to match the running WordPress. Version bumped to 0.0.13
 
 - **0.0.12**. The `~/whoami` page template and `whoami` pattern are removed. Screenshots are now generated from a dummy Lorem Ipsum page (green/amber/modern) instead of a real site. External links in the nav now open in new tabs via `block_core_navigation_render_inner_blocks` (covers the navigation post, classic menu, and WP_Block_List fallback paths). JetBrains Mono ships with its OFL 1.1 license (`assets/fonts/JetBrainsMono-OFL.txt`). Version bumped to 0.0.12
