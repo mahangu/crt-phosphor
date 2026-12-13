@@ -107,7 +107,7 @@ document.addEventListener('DOMContentLoaded', function () {
       window.location.href = link.href;
     });
   });
-})();
+});
 
 /* ---------- CRT theme switcher ----------
    Lets visitors preview the theme's saved style variations (green, amber,
