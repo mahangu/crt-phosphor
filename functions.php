@@ -265,7 +265,30 @@ add_shortcode( 'crt_ls_last', function () {
 } );
 
 /*
+ * [crt_status] — one-line live status for the footer:
+ * "status: 7 posts · last updated Nov 22 · theme v0.0.13".
+ */
+add_shortcode( 'crt_status', function () {
+    $count = wp_count_posts( 'post' )->publish;
+    $latest = get_posts( array(
+        'post_type'      => 'post',
+        'posts_per_page' => 1,
+        'orderby'        => 'date',
+        'order'          => 'DESC',
+        'post_status'    => 'publish',
+    ) );
+    $last = empty( $latest ) ? 'unknown' : get_the_date( 'M j', $latest[0] );
+    return sprintf(
+        'status: %d posts · last updated %s · theme v%s',
+        $count,
+        esc_html( $last ),
+        esc_html( CRT_PHOSPHOR_VERSION )
+    );
+} );
+
+/*
  * [crt_cat_md] — filename line for `~$ cat <Page>.md` prompt on pages.
+ — filename line for `~$ cat <Page>.md` prompt on pages.
  * Pages carry no file name in the block, so we derive it from the title.
  */
 add_shortcode( 'crt_cat_md', function () {
@@ -280,7 +303,8 @@ add_filter( 'render_block', function ( $block_content, $block ) {
       || false !== strpos( $block_content, '[crt_ls_owner]' )
       || false !== strpos( $block_content, '[crt_ls_total]' )
       || false !== strpos( $block_content, '[crt_ls_last]' )
-      || false !== strpos( $block_content, '[crt_cat_md]' ) ) {
+      || false !== strpos( $block_content, '[crt_cat_md]' )
+      || false !== strpos( $block_content, '[crt_status]' ) ) {
         return do_shortcode( $block_content );
     }
     return $block_content;

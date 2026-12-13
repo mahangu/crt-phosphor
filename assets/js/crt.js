@@ -75,21 +75,51 @@
     }
   });
 
-  /* ---------- Power-on flash (first load only) ---------- */
+  /* ---------- Boot log (first load only) ----------
+     Replaces the old power-on flash. First load per session shows a short
+     fake boot sequence, then settles. Non-blocking (pointer-events:none),
+     skipped entirely for prefers-reduced-motion and when sessionStorage is
+     unavailable. Decorative — no fake stats, no claims, just the look. */
   try {
     if (!sessionStorage.getItem('crtBooted') && !reduced) {
       sessionStorage.setItem('crtBooted', '1');
-      var flash = document.createElement('div');
-      flash.style.cssText = [
-        'position:fixed', 'inset:0', 'background:#fff',
-        'opacity:0.85', 'z-index:99999', 'pointer-events:none',
-        'transition:opacity 280ms ease-out'
+      var boot = document.createElement('div');
+      boot.className = 'crt-boot';
+      boot.setAttribute('aria-hidden', 'true');
+      boot.style.cssText = [
+        'position:fixed', 'left:14px', 'bottom:14px',
+        'max-width:min(28rem, 90vw)',
+        'background:rgba(2,8,4,0.88)',
+        'border:1px solid var(--crt-muted, #2a5a36)',
+        'padding:0.5rem 0.75rem',
+        'font-family:"JetBrains Mono", ui-monospace, monospace',
+        'font-size:0.75rem', 'line-height:1.55',
+        'color:var(--crt-fg, #33ff66)',
+        'z-index:99999', 'pointer-events:none',
+        'transition:opacity 400ms ease-out'
       ].join(';');
-      document.documentElement.appendChild(flash);
-      requestAnimationFrame(function () {
-        flash.style.opacity = '0';
-      });
-      setTimeout(function () { flash.remove(); }, 420);
+      document.documentElement.appendChild(boot);
+      var bootLines = [
+        'crt-phosphor — loading theme...',
+        '[ ok ] theme: CRT Phosphor',
+        '[ ok ] fonts: JetBrains Mono',
+        '[ ok ] session ready'
+      ];
+      var li = 0;
+      (function nextLine() {
+        if (li < bootLines.length) {
+          var line = document.createElement('div');
+          line.textContent = bootLines[li];
+          boot.appendChild(line);
+          li += 1;
+          setTimeout(nextLine, 260);
+        } else {
+          setTimeout(function () {
+            boot.style.opacity = '0';
+            setTimeout(function () { boot.remove(); }, 450);
+          }, 520);
+        }
+      })();
     }
   } catch (e) { /* sessionStorage disabled — skip silently */ }
 })();
@@ -102,19 +132,29 @@ document.addEventListener('DOMContentLoaded', function () {
     var link = row.querySelector('a');
     if (!link || !link.href) return;
     row.style.cursor = 'pointer';
+    row.setAttribute('tabindex', '0');
+    row.setAttribute('role', 'link');
+    var title = link.textContent ? link.textContent.trim() : '';
+    row.setAttribute('aria-label', title ? 'Open: ' + title : 'Open post');
     row.addEventListener('click', function (e) {
       if (e.target.closest('a')) return; // real anchor handles itself
       window.location.href = link.href;
     });
+    row.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        window.location.href = link.href;
+      }
+    });
   });
 });
 
-/* ---------- CRT theme switcher ----------
+/* ---------- CRT style picker ----------
    Lets visitors preview the theme's saved style variations (green, amber,
-   modern) without touching Site Editor. Cycles on click:
-   auto → green → amber → modern → auto. Persisted to localStorage.
-   `?theme=amber` in the URL selects the variation on load.
-   A fixed, unobtrusive pill, styled to match the terminal look. */
+   modern) without touching Site Editor. A compact row of swatches placed
+   inside the header (below the nav) instead of a fixed pill that clashed
+   with the WordPress.com subscribe button. `?theme=amber` in the URL selects
+   the variation on load; the choice persists in localStorage. */
 (function () {
   'use strict';
 
@@ -204,30 +244,39 @@ document.addEventListener('DOMContentLoaded', function () {
       css = ':root {\n' + vars + '}\n' + THEMES[theme].extra;
     }
     styleTag().textContent = css;
-    var label = document.getElementById('crtThemeLabel');
-    if (label) label.textContent = theme;
-    var btn = document.getElementById('crtThemeSwitcher');
-    if (btn) {
-      btn.setAttribute('aria-label',
-        'CRT theme: ' + theme + '. Switch to the next variation.');
-    }
+    var buttons = document.querySelectorAll('.crt-style-picker__btn');
+    buttons.forEach(function (btn) {
+      var active = btn.getAttribute('data-theme') === theme;
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      btn.classList.toggle('is-active', active);
+    });
   }
 
   function build() {
-    var btn = document.createElement('button');
-    btn.type = 'button';
-    btn.id = 'crtThemeSwitcher';
-    btn.className = 'crt-theme-switcher';
-    btn.title = 'Switch CRT theme (auto → green → amber → modern)';
-    btn.innerHTML = '<span class="crt-theme-switcher__prompt">~/</span><span class="crt-theme-switcher__sym">$</span> '
-      + '<span class="crt-theme-switcher__label">theme: <strong id="crtThemeLabel">auto</strong></span>';
-    btn.addEventListener('click', function () {
-      var i = ORDER.indexOf(current);
-      current = ORDER[(i + 1) % ORDER.length];
-      persist(current);
-      apply(current);
+    var header = document.querySelector('.crt-site-header') || document.body;
+    var picker = document.createElement('div');
+    picker.className = 'crt-style-picker';
+    picker.setAttribute('role', 'group');
+    picker.setAttribute('aria-label', 'Theme preview');
+    var label = document.createElement('span');
+    label.className = 'crt-style-picker__label';
+    label.textContent = '~/style:';
+    picker.appendChild(label);
+    ORDER.forEach(function (name) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'crt-style-picker__btn crt-style-picker__btn--' + name;
+      btn.setAttribute('data-theme', name);
+      btn.setAttribute('aria-pressed', 'false');
+      btn.textContent = name;
+      btn.addEventListener('click', function () {
+        current = name;
+        persist(current);
+        apply(current);
+      });
+      picker.appendChild(btn);
     });
-    (document.body || document.documentElement).appendChild(btn);
+    header.appendChild(picker);
   }
 
   function init() {
