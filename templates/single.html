@@ -3,17 +3,36 @@
 <!-- wp:group {"tagName":"main","layout":{"type":"constrained"}} -->
 <main class="wp-block-group">
 
-	<!-- wp:paragraph {"className":"crt-prompt"} -->
-	<p class="crt-prompt"><span class="crt-prompt__user">you@wordpress</span><span class="crt-prompt__sym">:</span><span class="crt-prompt__path">~/blog</span><span class="crt-prompt__sym">$</span> cat <!-- wp:post-title {"level":0,"isLink":false} /--></p>
-	<!-- /wp:paragraph -->
+	<!-- wp:group {"className":"crt-prompt crt-prompt--inline","style":{"spacing":{"blockGap":"0.6ch"}},"layout":{"type":"flex","flexWrap":"wrap"}} -->
+	<div class="wp-block-group crt-prompt crt-prompt--inline">
+		<!-- wp:paragraph -->
+		<p><span class="crt-prompt__user">you@wordpress</span><span class="crt-prompt__sym">:</span><span class="crt-prompt__path">~/blog</span><span class="crt-prompt__sym">$</span> cat</p>
+		<!-- /wp:paragraph -->
+		<!-- wp:post-title {"level":0,"isLink":false} /-->
+	</div>
+	<!-- /wp:group -->
 
 	<!-- wp:post-title {"level":1} /-->
 
-	<!-- wp:group {"className":"crt-post-meta","layout":{"type":"flex","flexWrap":"wrap"}} -->
-	<div class="wp-block-group crt-post-meta">
-		<!-- wp:paragraph -->
-		<p><span>uid: <!-- wp:post-author-name /--></span><span>mtime: <!-- wp:post-date /--></span><span><!-- wp:post-terms {"term":"category"} /--></span></p>
-		<!-- /wp:paragraph -->
+	<!-- wp:group {"className":"crt-post-meta crt-post-meta--inline","style":{"spacing":{"blockGap":"0.75ch"}},"layout":{"type":"flex","flexWrap":"wrap"}} -->
+	<div class="wp-block-group crt-post-meta crt-post-meta--inline">
+		<!-- wp:group {"style":{"spacing":{"blockGap":"0.5ch"}},"layout":{"type":"flex","flexWrap":"nowrap"}} -->
+		<div class="wp-block-group">
+			<!-- wp:paragraph -->
+			<p>uid:</p>
+			<!-- /wp:paragraph -->
+			<!-- wp:post-author-name /-->
+		</div>
+		<!-- /wp:group -->
+		<!-- wp:group {"style":{"spacing":{"blockGap":"0.5ch"}},"layout":{"type":"flex","flexWrap":"nowrap"}} -->
+		<div class="wp-block-group">
+			<!-- wp:paragraph -->
+			<p>mtime:</p>
+			<!-- /wp:paragraph -->
+			<!-- wp:post-date /-->
+		</div>
+		<!-- /wp:group -->
+		<!-- wp:post-terms {"term":"category"} /-->
 	</div>
 	<!-- /wp:group -->
 
@@ -31,7 +50,7 @@
 
 	<!-- wp:group {"className":"crt-post-meta","layout":{"type":"flex","flexWrap":"wrap","justifyContent":"space-between"}} -->
 	<div class="wp-block-group crt-post-meta">
-		<!-- wp:post-terms {"term":"post_tag","prefix":"tags: ["," suffix":"]"} /-->
+		<!-- wp:post-terms {"term":"post_tag","prefix":"tags: [","suffix":"]"} /-->
 		<!-- wp:paragraph -->
 		<p>-- END OF FILE --</p>
 		<!-- /wp:paragraph -->
@@ -47,9 +66,15 @@
 		<!-- wp:comment-template -->
 			<!-- wp:group {"style":{"border":{"top":{"color":"var:preset|color|muted","width":"1px","style":"dashed"},"right":{"width":"0"},"bottom":{"width":"0"},"left":{"width":"0"}},"spacing":{"padding":{"top":"1rem"},"margin":{"top":"1rem"}}},"layout":{"type":"default"}} -->
 			<div class="wp-block-group" style="border-top-color:var(--wp--preset--color--muted);border-top-style:dashed;border-top-width:1px;border-right-width:0;border-bottom-width:0;border-left-width:0;margin-top:1rem;padding-top:1rem">
-				<!-- wp:paragraph {"className":"crt-prompt"} -->
-				<p class="crt-prompt"><span class="crt-prompt__sym">&gt;</span> <!-- wp:comment-author-name /--> <!-- wp:comment-date /--></p>
-				<!-- /wp:paragraph -->
+				<!-- wp:group {"className":"crt-prompt crt-prompt--inline","style":{"spacing":{"blockGap":"0.6ch"}},"layout":{"type":"flex","flexWrap":"wrap"}} -->
+				<div class="wp-block-group crt-prompt crt-prompt--inline">
+					<!-- wp:paragraph -->
+					<p><span class="crt-prompt__sym">&gt;</span></p>
+					<!-- /wp:paragraph -->
+					<!-- wp:comment-author-name /-->
+					<!-- wp:comment-date /-->
+				</div>
+				<!-- /wp:group -->
 				<!-- wp:comment-content /-->
 				<!-- wp:comment-reply-link /-->
 			</div>

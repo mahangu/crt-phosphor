@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! defined( 'CRT_PHOSPHOR_VERSION' ) ) {
-    define( 'CRT_PHOSPHOR_VERSION', '0.0.14' );
+    define( 'CRT_PHOSPHOR_VERSION', '0.0.15' );
 }
 
 /* -------------------------------------------------------------------------
@@ -39,7 +39,6 @@ add_action( 'after_setup_theme', function () {
     // render. Without this, the block renders as a placeholder.
     register_nav_menus( array(
         'primary' => __( 'Primary', 'crt-phosphor' ),
-        'social'  => __( 'Social', 'crt-phosphor' ),
     ) );
 
     load_theme_textdomain( 'crt-phosphor', get_template_directory() . '/languages' );
@@ -210,11 +209,41 @@ add_filter( 'body_class', function ( $classes ) {
 
 add_action( 'wp_body_open', function () {
     echo '<div class="crt-noise" aria-hidden="true"></div>';
-    // Inline SVG filter target for curvature — cheap, stays in DOM.
-    echo '<svg aria-hidden="true" width="0" height="0" style="position:absolute">'
-        . '<filter id="crt-curve"><feGaussianBlur stdDeviation="0.3"/></filter>'
-        . '</svg>';
 } );
+
+/* -------------------------------------------------------------------------
+ * Shared helper for post count + latest publish date.
+ * Memoized per request so [crt_ls_total], [crt_ls_last], and [crt_status]
+ * do not run duplicate queries.
+ * ------------------------------------------------------------------------- */
+
+function crt_phosphor_get_site_stats() {
+    static $stats = null;
+    if ( null !== $stats ) {
+        return $stats;
+    }
+
+    $counts = wp_count_posts( 'post' );
+    $count  = isset( $counts->publish ) ? (int) $counts->publish : 0;
+
+    $latest = get_posts( array(
+        'post_type'      => 'post',
+        'posts_per_page' => 1,
+        'orderby'        => 'date',
+        'order'          => 'DESC',
+        'post_status'    => 'publish',
+        'fields'         => 'ids',
+        'no_found_rows'  => true,
+    ) );
+
+    $last = empty( $latest ) ? 'unknown' : get_the_date( 'M j', $latest[0] );
+
+    $stats = array(
+        'count' => $count,
+        'last'  => $last,
+    );
+    return $stats;
+}
 
 /* -------------------------------------------------------------------------
  * Helper: fake `ls -la` permissions string.
@@ -227,14 +256,15 @@ add_shortcode( 'crt_ls_perms', function () {
 } );
 
 add_shortcode( 'crt_ls_owner', function () {
+    $owner = get_the_author_meta( 'user_nicename' );
     return '<span class="crt-ls__links">1</span> '
-         . '<span class="crt-ls__owner">' . esc_html( wp_get_current_user()->user_login ?: 'root' ) . '</span>';
+         . '<span class="crt-ls__owner">' . esc_html( $owner ?: 'root' ) . '</span>';
 } );
 
 /* Always-current year for the footer (avoids wp:post-date pulling the first
  * post's year on archive pages). Use [crt_year] in any block. */
 add_shortcode( 'crt_year', function () {
-    return esc_html( gmdate( 'Y' ) );
+    return esc_html( wp_date( 'Y' ) );
 } );
 
 /*
@@ -242,8 +272,8 @@ add_shortcode( 'crt_year', function () {
  * Counts published posts so the line means something real.
  */
 add_shortcode( 'crt_ls_total', function () {
-    $count = wp_count_posts( 'post' )->publish;
-    return esc_html( 'total ' . $count );
+    $stats = crt_phosphor_get_site_stats();
+    return esc_html( 'total ' . $stats['count'] );
 } );
 
 /*
@@ -251,44 +281,31 @@ add_shortcode( 'crt_ls_total', function () {
  * `ls -la posts/` header can say when the blog was last touched.
  */
 add_shortcode( 'crt_ls_last', function () {
-    $latest = get_posts( array(
-        'post_type'    => 'post',
-        'posts_per_page' => 1,
-        'orderby'      => 'date',
-        'order'        => 'DESC',
-        'post_status'  => 'publish',
-    ) );
-    if ( empty( $latest ) ) {
-        return 'unknown';
-    }
-    return esc_html( get_the_date( 'M j', $latest[0] ) );
+    $stats = crt_phosphor_get_site_stats();
+    return esc_html( $stats['last'] );
 } );
 
 /*
  * [crt_status] — one-line live status for the footer:
- * "status: 7 posts · last updated Nov 22 · theme v0.0.14".
+ * "status: 7 posts · last updated Nov 22 · theme v0.0.15".
  */
 add_shortcode( 'crt_status', function () {
-    $count = wp_count_posts( 'post' )->publish;
-    $latest = get_posts( array(
-        'post_type'      => 'post',
-        'posts_per_page' => 1,
-        'orderby'        => 'date',
-        'order'          => 'DESC',
-        'post_status'    => 'publish',
-    ) );
-    $last = empty( $latest ) ? 'unknown' : get_the_date( 'M j', $latest[0] );
+    $stats = crt_phosphor_get_site_stats();
+    $posts = sprintf(
+        /* translators: %d: number of published posts. */
+        _n( '%d post', '%d posts', $stats['count'], 'crt-phosphor' ),
+        $stats['count']
+    );
     return sprintf(
-        'status: %d posts · last updated %s · theme v%s',
-        $count,
-        esc_html( $last ),
+        'status: %s · last updated %s · theme v%s',
+        esc_html( $posts ),
+        esc_html( $stats['last'] ),
         esc_html( CRT_PHOSPHOR_VERSION )
     );
 } );
 
 /*
  * [crt_cat_md] — filename line for `~$ cat <Page>.md` prompt on pages.
- — filename line for `~$ cat <Page>.md` prompt on pages.
  * Pages carry no file name in the block, so we derive it from the title.
  */
 add_shortcode( 'crt_cat_md', function () {

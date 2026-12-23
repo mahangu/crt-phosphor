@@ -1,24 +1,26 @@
 /*
  * CRT Phosphor — front-end effects
- * - Injects the animated noise overlay (graceful if CSS-only fallback is used).
- * - Applies typewriter effect to any element with [data-typewriter] or the
- *   site title / first h1 on a page.
+ * - Ensures the animated noise overlay exists.
+ * - Applies typewriter effect to [data-typewriter], .crt-home-intro h1, or
+ *   plain single/page/archive titles.
  * - Adds a blinking block cursor where requested via [data-cursor].
+ * - Shows a one-per-session boot log on first load.
+ * - Makes `ls -la` rows full-row clickable without duplicating Tab stops.
+ * - Provides a visitor-side style preview picker in the header.
  *
- * All effects respect prefers-reduced-motion.
+ * All motion effects respect prefers-reduced-motion.
  */
 (function () {
   'use strict';
 
   var reduced = (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) || false;
 
-  // Ensure a .crt-noise layer exists even on older WP versions that don't
-  // fire wp_body_open for us.
-  if (!document.querySelector('.crt-noise')) {
-    var noise = document.createElement('div');
-    noise.className = 'crt-noise';
-    noise.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(noise);
+  function onReady(fn) {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', fn);
+    } else {
+      fn();
+    }
   }
 
   /* ---------- Typewriter ---------- */
@@ -45,121 +47,128 @@
     })();
   }
 
-  document.addEventListener('DOMContentLoaded', function () {
-    if (reduced) return;
-
-    // Explicit opt-in
-    document.querySelectorAll('[data-typewriter]').forEach(function (el) {
-      typewrite(el);
-    });
-
-    // Cursor opt-in
-    document.querySelectorAll('[data-cursor]').forEach(function (el) {
-      if (!el.querySelector('.crt-cursor')) {
-        var c = document.createElement('span');
-        c.className = 'crt-cursor';
-        c.setAttribute('aria-hidden', 'true');
-        el.appendChild(c);
-      }
-    });
-
-    // Auto-apply typewriter to the first page title — but never to a
-    // `.wp-block-post-title` that wraps a link (e.g. `ls -la posts/` rows
-    // on /blog/). The typewriter replaces textContent and would strip the
-    // anchor, making the row non-clickable.
-    if (!document.body.classList.contains('home')) {
-      var title = document.querySelector('h1.entry-title, h1.wp-block-heading');
-      if (title && !title.hasAttribute('data-typewriter') && title.textContent.trim().length < 80) {
-        typewrite(title);
-      }
+  onReady(function () {
+    // Ensure a .crt-noise layer exists even on older WP versions that don't
+    // fire wp_body_open for us.
+    if (!document.querySelector('.crt-noise')) {
+      var noise = document.createElement('div');
+      noise.className = 'crt-noise';
+      noise.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(noise);
     }
-  });
 
-  /* ---------- Boot log (first load only) ----------
-     Replaces the old power-on flash. First load per session shows a short
-     fake boot sequence, then settles. Non-blocking (pointer-events:none),
-     skipped entirely for prefers-reduced-motion and when sessionStorage is
-     unavailable. Decorative — no fake stats, no claims, just the look. */
-  try {
-    if (!sessionStorage.getItem('crtBooted') && !reduced) {
-      sessionStorage.setItem('crtBooted', '1');
-      var boot = document.createElement('div');
-      boot.className = 'crt-boot';
-      boot.setAttribute('aria-hidden', 'true');
-      boot.style.cssText = [
-        'position:fixed', 'left:14px', 'bottom:14px',
-        'max-width:min(28rem, 90vw)',
-        'background:rgba(2,8,4,0.88)',
-        'border:1px solid var(--crt-muted, #2a5a36)',
-        'padding:0.5rem 0.75rem',
-        'font-family:"JetBrains Mono", ui-monospace, monospace',
-        'font-size:0.75rem', 'line-height:1.55',
-        'color:var(--crt-fg, #33ff66)',
-        'z-index:99999', 'pointer-events:none',
-        'transition:opacity 400ms ease-out'
-      ].join(';');
-      document.documentElement.appendChild(boot);
-      var bootLines = [
-        'crt-phosphor — loading theme...',
-        '[ ok ] theme: CRT Phosphor',
-        '[ ok ] fonts: JetBrains Mono',
-        '[ ok ] session ready'
-      ];
-      var li = 0;
-      (function nextLine() {
-        if (li < bootLines.length) {
-          var line = document.createElement('div');
-          line.textContent = bootLines[li];
-          boot.appendChild(line);
-          li += 1;
-          setTimeout(nextLine, 260);
-        } else {
-          setTimeout(function () {
-            boot.style.opacity = '0';
-            setTimeout(function () { boot.remove(); }, 450);
-          }, 520);
+    if (!reduced) {
+      // Explicit opt-in
+      document.querySelectorAll('[data-typewriter]').forEach(function (el) {
+        typewrite(el);
+      });
+
+      // Cursor opt-in
+      document.querySelectorAll('[data-cursor]').forEach(function (el) {
+        if (!el.querySelector('.crt-cursor')) {
+          var c = document.createElement('span');
+          c.className = 'crt-cursor';
+          c.setAttribute('aria-hidden', 'true');
+          el.appendChild(c);
         }
-      })();
-    }
-  } catch (e) { /* sessionStorage disabled — skip silently */ }
-})();
+      });
 
-/* ---------- Clickable `ls -la` rows ----------
-   The post-title anchor only covers the title text; make the whole row
-   clickable so users can click perms/links/date too. */
-document.addEventListener('DOMContentLoaded', function () {
-  document.querySelectorAll('.crt-ls__row').forEach(function (row) {
-    var link = row.querySelector('a');
-    if (!link || !link.href) return;
-    row.style.cursor = 'pointer';
-    row.setAttribute('tabindex', '0');
-    row.setAttribute('role', 'link');
-    var title = link.textContent ? link.textContent.trim() : '';
-    row.setAttribute('aria-label', title ? 'Open: ' + title : 'Open post');
-    row.addEventListener('click', function (e) {
-      if (e.target.closest('a')) return; // real anchor handles itself
-      window.location.href = link.href;
-    });
-    row.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        window.location.href = link.href;
+      // Home intro heading (plain text only)
+      var homeTitle = document.querySelector('.crt-home-intro h1');
+      if (homeTitle && !homeTitle.hasAttribute('data-typewriter') && homeTitle.children.length === 0 && homeTitle.textContent.trim().length < 80) {
+        typewrite(homeTitle);
       }
+
+      // Auto-apply typewriter to the primary post/page/archive heading —
+      // only when it contains plain text (no child links or inline markup).
+      if (!document.body.classList.contains('home')) {
+        var title = document.querySelector('h1.wp-block-post-title, h1.wp-block-query-title, h1.entry-title');
+        if (title && !title.hasAttribute('data-typewriter') && title.children.length === 0 && title.textContent.trim().length < 80) {
+          typewrite(title);
+        }
+      }
+
+      /* ---------- Boot log (first load only) ----------
+         Replaces the old power-on flash. First load per session shows a short
+         fake boot sequence, then settles. Non-blocking (pointer-events:none),
+         skipped entirely for prefers-reduced-motion and when sessionStorage is
+         unavailable. Decorative — no fake stats, no claims, just the look. */
+      try {
+        if (!sessionStorage.getItem('crtBooted')) {
+          sessionStorage.setItem('crtBooted', '1');
+          var boot = document.createElement('div');
+          boot.className = 'crt-boot';
+          boot.setAttribute('aria-hidden', 'true');
+          boot.style.cssText = [
+            'position:fixed', 'left:14px', 'bottom:14px',
+            'max-width:min(28rem, 90vw)',
+            'background:var(--crt-boot-bg, rgba(2,8,4,0.88))',
+            'border:1px solid var(--crt-muted, #2a5a36)',
+            'padding:0.5rem 0.75rem',
+            'font-family:"JetBrains Mono", ui-monospace, monospace',
+            'font-size:0.75rem', 'line-height:1.55',
+            'color:var(--crt-fg, #33ff66)',
+            'z-index:99999', 'pointer-events:none',
+            'transition:opacity 400ms ease-out'
+          ].join(';');
+          document.body.appendChild(boot);
+          var bootLines = [
+            'crt-phosphor — loading theme...',
+            '[ ok ] theme: CRT Phosphor',
+            '[ ok ] fonts: JetBrains Mono',
+            '[ ok ] session ready'
+          ];
+          var li = 0;
+          (function nextLine() {
+            if (li < bootLines.length) {
+              var line = document.createElement('div');
+              line.textContent = bootLines[li];
+              boot.appendChild(line);
+              li += 1;
+              setTimeout(nextLine, 260);
+            } else {
+              setTimeout(function () {
+                boot.style.opacity = '0';
+                setTimeout(function () { boot.remove(); }, 450);
+              }, 520);
+            }
+          })();
+        }
+      } catch (e) { /* sessionStorage disabled — skip silently */ }
+    }
+
+    /* ---------- Clickable `ls -la` rows ----------
+       The post-title anchor handles keyboard focus (avoiding nested interactive
+       controls and duplicate Tab stops); clicking anywhere else on the row
+       activates the same link while respecting text selection and modifier keys. */
+    document.querySelectorAll('.crt-ls__row').forEach(function (row) {
+      var link = row.querySelector('a');
+      if (!link || !link.href) return;
+      row.style.cursor = 'pointer';
+      row.addEventListener('click', function (e) {
+        if (e.target.closest('a, button, input, textarea, select')) return;
+        if (window.getSelection && window.getSelection().toString()) return;
+        if (e.metaKey || e.ctrlKey || e.shiftKey) {
+          window.open(link.href, '_blank', 'noopener');
+        } else {
+          window.location.href = link.href;
+        }
+      });
+      row.addEventListener('auxclick', function (e) {
+        if (e.button !== 1 || e.target.closest('a')) return;
+        e.preventDefault();
+        window.open(link.href, '_blank', 'noopener');
+      });
     });
   });
-});
 
-/* ---------- CRT style picker ----------
-   Lets visitors preview the theme's saved style variations (green, amber,
-   modern) without touching Site Editor. A compact row of swatches placed
-   inside the header (below the nav) instead of a fixed pill that clashed
-   with the WordPress.com subscribe button. `?theme=amber` in the URL selects
-   the variation on load; the choice persists in localStorage. The site's
-   saved style (green) is the highlighted default — picking it clears the
-   stored override, matching the no-override behavior. */
-(function () {
-  'use strict';
-
+  /* ---------- CRT style picker ----------
+     Lets visitors preview the theme's saved style variations (green, amber,
+     modern) without touching Site Editor. A compact row of swatches placed
+     inside the header (below the nav). `?theme=amber` in the URL selects
+     the variation on load; the choice persists in localStorage. The site's
+     saved style (detected from --crt-bg) is the highlighted default — picking
+     it clears the stored override so the site's native CSS applies untouched. */
   var THEMES = {
     green: {
       root: {
@@ -168,9 +177,22 @@ document.addEventListener('DOMContentLoaded', function () {
         '--crt-fg-dim': '#1fa843',
         '--crt-accent': '#ffb000',
         '--crt-muted': '#2a5a36',
+        '--crt-surface': 'rgba(51, 255, 102, 0.04)',
+        '--crt-surface-subtle': 'rgba(51, 255, 102, 0.02)',
+        '--crt-surface-hover': 'rgba(51, 255, 102, 0.08)',
+        '--crt-callout-bg': 'rgba(255, 176, 0, 0.04)',
+        '--crt-boot-bg': 'rgba(2, 8, 4, 0.88)',
+        '--crt-img-filter': 'saturate(0.7) hue-rotate(60deg) brightness(0.9) contrast(1.1)',
+        '--crt-img-blend': 'screen',
         '--crt-scanline-opacity': '0.18',
         '--crt-flicker-strength': '0.03',
-        '--crt-glow': '0 0 2px rgba(51,255,102,0.55), 0 0 8px rgba(51,255,102,0.25)'
+        '--crt-glow': '0 0 2px rgba(51,255,102,0.55), 0 0 8px rgba(51,255,102,0.25)',
+        '--wp--preset--color--background': '#040805',
+        '--wp--preset--color--foreground': '#33ff66',
+        '--wp--preset--color--foreground-dim': '#1fa843',
+        '--wp--preset--color--accent': '#ffb000',
+        '--wp--preset--color--muted': '#2a5a36',
+        '--wp--preset--color--danger': '#ff4141'
       },
       extra: ''
     },
@@ -181,9 +203,22 @@ document.addEventListener('DOMContentLoaded', function () {
         '--crt-fg-dim': '#b07800',
         '--crt-accent': '#ff7a00',
         '--crt-muted': '#5a3a00',
+        '--crt-surface': 'rgba(255, 176, 0, 0.04)',
+        '--crt-surface-subtle': 'rgba(255, 176, 0, 0.02)',
+        '--crt-surface-hover': 'rgba(255, 176, 0, 0.08)',
+        '--crt-callout-bg': 'rgba(255, 122, 0, 0.06)',
+        '--crt-boot-bg': 'rgba(16, 6, 0, 0.9)',
+        '--crt-img-filter': 'sepia(0.85) hue-rotate(-10deg) saturate(1.4) brightness(0.9) contrast(1.08)',
+        '--crt-img-blend': 'screen',
         '--crt-scanline-opacity': '0.18',
         '--crt-flicker-strength': '0.03',
-        '--crt-glow': '0 0 2px rgba(255,176,0,0.55), 0 0 8px rgba(255,176,0,0.25)'
+        '--crt-glow': '0 0 2px rgba(255,176,0,0.55), 0 0 8px rgba(255,176,0,0.25)',
+        '--wp--preset--color--background': '#100600',
+        '--wp--preset--color--foreground': '#ffb000',
+        '--wp--preset--color--foreground-dim': '#b07800',
+        '--wp--preset--color--accent': '#ff7a00',
+        '--wp--preset--color--muted': '#5a3a00',
+        '--wp--preset--color--danger': '#ff4141'
       },
       extra: ''
     },
@@ -194,35 +229,63 @@ document.addEventListener('DOMContentLoaded', function () {
         '--crt-fg-dim': '#8b98a8',
         '--crt-accent': '#7ee787',
         '--crt-muted': '#232a33',
+        '--crt-surface': 'rgba(201, 209, 217, 0.04)',
+        '--crt-surface-subtle': 'rgba(201, 209, 217, 0.02)',
+        '--crt-surface-hover': 'rgba(201, 209, 217, 0.08)',
+        '--crt-callout-bg': 'rgba(126, 231, 135, 0.05)',
+        '--crt-boot-bg': 'rgba(13, 15, 20, 0.92)',
+        '--crt-img-filter': 'none',
+        '--crt-img-blend': 'normal',
         '--crt-scanline-opacity': '0.05',
         '--crt-flicker-strength': '0.005',
-        '--crt-glow': 'none'
+        '--crt-glow': 'none',
+        '--wp--preset--color--background': '#0d0f14',
+        '--wp--preset--color--foreground': '#c9d1d9',
+        '--wp--preset--color--foreground-dim': '#8b98a8',
+        '--wp--preset--color--accent': '#7ee787',
+        '--wp--preset--color--muted': '#232a33',
+        '--wp--preset--color--danger': '#ff7b72'
       },
       extra: 'body { text-shadow: none; } body::after { animation: none; opacity: 0.4; } .crt-noise { display: none; }'
     }
   };
   var ORDER = ['green', 'amber', 'modern'];
-  var DEFAULT_THEME = 'green';
   var STORAGE = 'crt-theme';
 
-  var current = load();
+  function hasTheme(name) {
+    return typeof name === 'string' && Object.prototype.hasOwnProperty.call(THEMES, name);
+  }
+
+  function detectSiteDefault() {
+    try {
+      var bg = getComputedStyle(document.documentElement).getPropertyValue('--crt-bg').trim().toLowerCase();
+      if (bg === '#100600') return 'amber';
+      if (bg === '#0d0f14') return 'modern';
+    } catch (e) {}
+    return 'green';
+  }
+
+  var siteDefault = 'green';
+  var current = 'green';
+
   function load() {
     try {
       var u = new URLSearchParams(window.location.search);
-      var fromUrl = u.get('theme');
-      if (fromUrl && THEMES[fromUrl]) {
-        try { localStorage.setItem(STORAGE, fromUrl); } catch (e) {}
+      var fromUrl = (u.get('theme') || '').toLowerCase();
+      if (hasTheme(fromUrl)) {
+        persist(fromUrl);
         return fromUrl;
       }
       var saved = localStorage.getItem(STORAGE);
-      return THEMES[saved] ? saved : DEFAULT_THEME;
+      return hasTheme(saved) ? saved : siteDefault;
     } catch (e) {
-      return DEFAULT_THEME;
+      return siteDefault;
     }
   }
+
   function persist(theme) {
     try {
-      if (theme === DEFAULT_THEME) localStorage.removeItem(STORAGE);
+      if (theme === siteDefault) localStorage.removeItem(STORAGE);
       else localStorage.setItem(STORAGE, theme);
     } catch (e) {}
   }
@@ -239,7 +302,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function apply(theme) {
     var css = '';
-    if (THEMES[theme]) {
+    if (theme !== siteDefault && hasTheme(theme)) {
       var vars = '';
       Object.keys(THEMES[theme].root).forEach(function (k) {
         vars += '  ' + k + ': ' + THEMES[theme].root[k] + ';\n';
@@ -282,14 +345,10 @@ document.addEventListener('DOMContentLoaded', function () {
     header.appendChild(picker);
   }
 
-  function init() {
+  onReady(function () {
+    siteDefault = detectSiteDefault();
+    current = load();
     build();
     apply(current);
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
-    init();
-  }
+  });
 })();

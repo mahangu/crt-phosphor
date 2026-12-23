@@ -145,7 +145,7 @@
     "blocks": {
       "core/code": {
         "color": {
-          "background": "rgba(51, 255, 102, 0.04)",
+          "background": "var(--crt-surface)",
           "text": "var(--wp--preset--color--foreground)"
         },
         "border": {

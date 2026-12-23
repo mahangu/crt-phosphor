@@ -10,7 +10,7 @@
 <div class="wp-block-group crt-home-intro">
 
 	<!-- wp:heading {"level":1,"style":{"typography":{"fontSize":"2rem"}}} -->
-	<h1 class="wp-block-heading" style="font-size:2rem" data-typewriter>Your Name Here</h1>
+	<h1 class="wp-block-heading" style="font-size:2rem">Your Name Here</h1>
 	<!-- /wp:heading -->
 
 	<!-- wp:paragraph -->

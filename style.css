@@ -7,7 +7,7 @@ Description: A full-site-editing WordPress theme for personal blogs with a heavy
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Version: 0.0.14
+Version: 0.0.15
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: crt-phosphor
@@ -27,6 +27,13 @@ Tags: full-site-editing, block-patterns, block-styles, blog, one-column, dark-mo
   --crt-fg-dim: #1fa843;
   --crt-accent: #ffb000;
   --crt-muted: #2a5a36;
+  --crt-surface: rgba(51, 255, 102, 0.04);
+  --crt-surface-subtle: rgba(51, 255, 102, 0.02);
+  --crt-surface-hover: rgba(51, 255, 102, 0.08);
+  --crt-callout-bg: rgba(255, 176, 0, 0.04);
+  --crt-boot-bg: rgba(2, 8, 4, 0.88);
+  --crt-img-filter: saturate(0.7) hue-rotate(60deg) brightness(0.9) contrast(1.1);
+  --crt-img-blend: screen;
   --crt-scanline-opacity: 0.18;
   --crt-flicker-strength: 0.03;
   --crt-curvature: 1200px;
@@ -126,8 +133,7 @@ body::after {
   100% { transform: translate(2%, -1%); }
 }
 
-/* Curvature: an SVG filter applied to the root content wrapper.
-   Falls back to nothing on browsers without feDisplacementMap. */
+/* Subtle perspective tilt on the root content wrapper. */
 .wp-site-blocks {
   position: relative;
   isolation: isolate;
@@ -135,7 +141,7 @@ body::after {
   padding-block: clamp(1.5rem, 4vw, 3rem);
 }
 
-@supports (filter: url(#crt-curve)) {
+@supports (transform: perspective(1px)) {
   body.crt-curvature .wp-site-blocks {
     /* Keep subtle — too much and text becomes unreadable. */
     transform: perspective(var(--crt-curvature)) rotateX(0.4deg);
@@ -232,6 +238,18 @@ a:focus-visible {
 .crt-prompt__user { color: var(--crt-fg); }
 .crt-prompt__path { color: var(--crt-accent); }
 .crt-prompt__sym  { color: var(--crt-fg-dim); padding-inline: 0.4ch; }
+.crt-prompt--inline {
+  align-items: baseline;
+}
+.crt-prompt--inline p,
+.crt-prompt--inline .wp-block-post-title,
+.crt-prompt--inline .wp-block-comment-author-name,
+.crt-prompt--inline .wp-block-comment-date {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+}
 
 /* ---------- `ls -la` post listing ---------- */
 
@@ -246,33 +264,55 @@ a:focus-visible {
   margin-top: 2.5rem;
   margin-bottom: 0.75rem;
   font-size: 1rem;
+  color: var(--crt-fg-dim);
 }
 .crt-ls__header {
   color: var(--crt-fg-dim);
   margin-bottom: 1rem;
 }
+/* Constant 1.5ch left padding keeps the layout stable; the "> " cursor is
+   absolutely positioned so nothing shifts on hover/focus. */
 .wp-block-group.crt-ls__row {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0 1.5ch;
-  padding: 0.15rem 0;
+  padding: 0.15rem 0 0.15rem 1.5ch;
+  border-radius: 2px;
+  transition: background 160ms ease;
 }
 .wp-block-group.crt-ls__row > * {
   min-width: 0;
+}
+.wp-block-group.crt-ls__row:hover,
+.wp-block-group.crt-ls__row:focus-within {
+  background: var(--crt-surface);
+}
+.wp-block-group.crt-ls__row:hover::before,
+.wp-block-group.crt-ls__row:focus-within::before {
+  content: "> ";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--crt-fg-dim);
+  font-weight: 700;
+}
+.wp-block-group.crt-ls__row:focus-within {
+  outline: 2px dashed var(--crt-fg-dim);
+  outline-offset: -2px;
 }
 .crt-ls__perms,
 .crt-ls__links,
 .crt-ls__date {
   flex: 0 0 auto;
   white-space: nowrap;
-}
-.crt-ls__perms,
-.crt-ls__links,
-.crt-ls__date {
   overflow: hidden;
   text-overflow: ellipsis;
+  color: var(--crt-fg-dim);
 }
+.crt-ls__links { text-align: right; }
 .crt-ls__name {
   flex: 1 1 auto;
   min-width: 0;
@@ -281,19 +321,14 @@ a:focus-visible {
   overflow-wrap: anywhere;
   word-break: break-word;
 }
+.crt-ls__row h3::before {
+  content: none;
+}
 .crt-ls__name a {
   display: inline;
   white-space: normal;
   overflow-wrap: anywhere;
   word-break: break-word;
-}
-.crt-ls__row h3::before {
-  content: none;
-}
-.crt-ls__perms { color: var(--crt-fg-dim); }
-.crt-ls__links { color: var(--crt-fg-dim); text-align: right; }
-.crt-ls__date  { color: var(--crt-fg-dim); }
-.crt-ls__name a {
   color: var(--crt-fg);
   text-decoration: none;
 }
@@ -301,17 +336,19 @@ a:focus-visible {
   content: "./";
   color: var(--crt-fg-dim);
 }
-.crt-ls__name a:hover {
+.crt-ls__name a:hover,
+.crt-ls__name a:focus-visible {
   background: var(--crt-fg);
   color: var(--crt-bg);
   text-shadow: none;
+  outline: none;
 }
 
 @media (max-width: 640px) {
   .wp-block-group.crt-ls__row {
     gap: 0;
     white-space: normal;
-    padding: 0.5rem 0;
+    padding: 0.5rem 0 0.5rem 1.5ch;
     border-bottom: 1px dashed var(--crt-muted);
   }
   .crt-ls__perms, .crt-ls__links, .crt-ls__date {
@@ -328,7 +365,7 @@ a:focus-visible {
 
 .wp-block-code,
 pre.wp-block-code {
-  background: rgba(51, 255, 102, 0.04);
+  background: var(--crt-surface);
   border: 1px solid var(--crt-muted);
   border-radius: 0;
   padding: 1rem 1.25rem;
@@ -352,7 +389,7 @@ pre.wp-block-code {
 
 /* Inline <code> */
 :not(pre) > code {
-  background: rgba(51, 255, 102, 0.08);
+  background: var(--crt-surface-hover);
   border: 1px solid var(--crt-muted);
   padding: 0 0.4ch;
   color: var(--crt-accent);
@@ -367,7 +404,7 @@ blockquote.wp-block-quote {
   padding: 1.5rem 1.25rem 1rem;
   margin: 2rem 0;
   position: relative;
-  background: rgba(51, 255, 102, 0.02);
+  background: var(--crt-surface-subtle);
   font-style: normal;
 }
 .wp-block-quote::before {
@@ -433,14 +470,16 @@ blockquote.wp-block-quote {
 
 /* ---------- Callout pattern: $ echo ---------- */
 
-.crt-callout {
+.crt-callout,
+.is-style-crt-callout {
   border: 1px solid var(--crt-muted);
   padding: 1rem 1.25rem;
   margin: 1.5rem 0;
   position: relative;
-  background: rgba(255, 176, 0, 0.04);
+  background: var(--crt-callout-bg);
 }
-.crt-callout::before {
+.crt-callout::before,
+.is-style-crt-callout::before {
   content: "$ echo";
   position: absolute;
   top: -0.7em;
@@ -454,7 +493,8 @@ blockquote.wp-block-quote {
 
 /* ---------- File-listing grid (projects) ---------- */
 
-.crt-file-grid {
+.crt-file-grid,
+.is-style-crt-file-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 1rem;
@@ -468,7 +508,7 @@ blockquote.wp-block-quote {
   transition: background 80ms steps(3);
 }
 .crt-file-grid__item:hover {
-  background: rgba(51, 255, 102, 0.08);
+  background: var(--crt-surface-hover);
 }
 .crt-file-grid__item:focus-visible {
   outline: 1px dashed var(--crt-accent);
@@ -506,7 +546,7 @@ textarea:focus-visible {
 }
 
 .wp-block-button__link,
-button,
+button:not(.crt-style-picker__btn),
 input[type="submit"] {
   background: transparent;
   color: var(--crt-fg);
@@ -519,26 +559,26 @@ input[type="submit"] {
   transition: background 60ms steps(2);
 }
 .wp-block-button__link::before,
-button::before,
+button:not(.crt-style-picker__btn)::before,
 input[type="submit"]::before {
   content: "[ ";
   color: var(--crt-fg-dim);
 }
 .wp-block-button__link::after,
-button::after,
+button:not(.crt-style-picker__btn)::after,
 input[type="submit"]::after {
   content: " ]";
   color: var(--crt-fg-dim);
 }
 .wp-block-button__link:hover,
-button:hover,
+button:not(.crt-style-picker__btn):hover,
 input[type="submit"]:hover {
   background: var(--crt-fg);
   color: var(--crt-bg);
   text-shadow: none;
 }
 .wp-block-button__link:focus-visible,
-button:focus-visible,
+button:not(.crt-style-picker__btn):focus-visible,
 input[type="submit"]:focus-visible {
   outline: 2px dashed var(--crt-fg);
   outline-offset: 2px;
@@ -566,6 +606,14 @@ input[type="submit"]:focus-visible {
   font-size: 0.9em;
   margin-bottom: 1.5rem;
 }
+.crt-post-meta p {
+  margin: 0;
+}
+.crt-post-meta--inline > * + *::before {
+  content: "·";
+  color: var(--crt-muted);
+  margin-right: 0.75ch;
+}
 .crt-post-meta span + span::before {
   content: " · ";
   color: var(--crt-muted);
@@ -576,47 +624,8 @@ input[type="submit"]:focus-visible {
 
 .wp-block-image img {
   border: 1px solid var(--crt-muted);
-  filter: saturate(0.7) hue-rotate(60deg) brightness(0.9) contrast(1.1);
-  mix-blend-mode: screen;
-}
-
-/* ---------- External links as "symlinks" ----------
-   Any <a> in nav with a different host than the site renders like:
-       linkedin → in.linkedin.com
-   With an `l` permission letter glyph and arrow, in a distinct cyan tone.
-   Pure CSS — no JS needed. */
-
-.crt-symlink-host {
-  color: var(--crt-fg-dim);
-  font-size: 0.85em;
-  margin-left: 0.4ch;
-}
-
-.wp-block-navigation a.crt-symlink {
-  color: #66ddff;
-}
-body.theme-amber .wp-block-navigation a.crt-symlink { color: #ffd87a; }
-body.theme-modern .wp-block-navigation a.crt-symlink { color: #79c0ff; }
-
-.wp-block-navigation a.crt-symlink::before {
-  content: "l ";
-  color: var(--crt-fg-dim);
-  font-size: 0.85em;
-  letter-spacing: 0.05em;
-}
-.wp-block-navigation a.crt-symlink::after {
-  content: " → ";
-  color: var(--crt-fg-dim);
-  margin-inline: 0.2ch;
-}
-.wp-block-navigation a.crt-symlink:hover {
-  background: #66ddff;
-  color: var(--crt-bg);
-  text-shadow: none;
-}
-.wp-block-navigation a.crt-symlink:focus-visible {
-  outline: 2px dashed #66ddff;
-  outline-offset: 2px;
+  filter: var(--crt-img-filter);
+  mix-blend-mode: var(--crt-img-blend);
 }
 
 /* ---------- Pagination ---------- */
@@ -682,10 +691,12 @@ body.theme-modern .wp-block-navigation a.crt-symlink { color: #79c0ff; }
   font-size: 0.72rem;
   line-height: 1.6;
   opacity: 0.75;
+  text-shadow: none;
   transition: opacity 180ms ease, color 180ms ease, border-color 180ms ease, background 180ms ease;
 }
 .crt-style-picker__btn:hover {
   opacity: 1;
+  background: var(--crt-surface-hover);
   color: var(--crt-fg);
   border-color: var(--crt-fg-dim);
 }
@@ -694,39 +705,12 @@ body.theme-modern .wp-block-navigation a.crt-symlink { color: #79c0ff; }
   outline-offset: 2px;
   opacity: 1;
 }
-.crt-style-picker__btn.is-active {
+.crt-style-picker__btn.is-active,
+.crt-style-picker__btn.is-active:hover {
   opacity: 1;
   color: var(--crt-bg);
   border-color: transparent;
   background: var(--crt-fg-dim);
-}
-
-/* Hover/focus affordance on ls -la rows.
-   Constant 1.5ch left padding keeps the layout stable; the "> " cursor is
-   absolutely positioned so nothing shifts on hover/focus. */
-.wp-block-group.crt-ls__row {
-  position: relative;
-  padding-left: 1.5ch;
-  border-radius: 2px;
-  transition: background 160ms ease;
-}
-.wp-block-group.crt-ls__row:hover,
-.wp-block-group.crt-ls__row:focus-visible {
-  background: rgba(51, 255, 102, 0.05);
-}
-.wp-block-group.crt-ls__row:hover::before,
-.wp-block-group.crt-ls__row:focus-visible::before {
-  content: "> ";
-  position: absolute;
-  left: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--crt-fg-dim);
-  font-weight: 700;
-}
-.wp-block-group.crt-ls__row:focus-visible {
-  outline: 2px dashed var(--crt-fg-dim);
-  outline-offset: -2px;
 }
 
 /* Search results heading — terminal-output tone (search -r pattern posts/). */

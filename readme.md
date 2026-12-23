@@ -1,6 +1,6 @@
 # CRT Phosphor
 
-A WordPress block theme inspired by monochrome CRT terminals. It renders green-on-black with scanlines, a blinking cursor, and terminal-prompt navigation. It renders with the classic phosphor-green look, with Amber and Modern Subtle style variations.
+A WordPress block theme inspired by monochrome CRT terminals. It ships with the classic phosphor-green look — scanlines, blinking cursor, and terminal-prompt navigation — plus Amber and Modern Subtle style variations.
 
 ## Features
 
@@ -8,7 +8,7 @@ A WordPress block theme inspired by monochrome CRT terminals. It renders green-o
 - JetBrains Mono bundled (Regular, Bold, Italic)
 - Block theme with full Site Editor support
 - Three style variations: Green (default), Amber, and Modern Subtle
-- Custom templates: `index`, `single`, `page`, `archive`, `search`, `404`
+- Custom templates: `index`, `page-blog`, `single`, `page`, `archive`, `search`, `404`
 - Block patterns: home intro, see-also (blogroll), terminal code, echo callout, cat quote, ascii divider, file grid
 - Respects `prefers-reduced-motion`. Flicker and animation turn off
 - Visitor-side style picker (`~/style:`) inside the header, applies the saved variations (green → amber → modern) as a preview without touching Site Editor — persists per visitor, switchable via `?theme=green` in the URL
@@ -42,10 +42,10 @@ A WordPress block theme inspired by monochrome CRT terminals. It renders green-o
 crt-phosphor/
 ├── theme.json           # palette, typography, spacing tokens
 ├── style.css            # CRT effects, block styles, prompt, cursor
-├── functions.php        # enqueue + pattern categories + menu location
+├── functions.php        # enqueue + pattern categories + menu location + shortcodes
 ├── assets/
 │   ├── fonts/           # JetBrains Mono woff2 + OFL 1.1 license
-│   └── js/crt.js        # cursor + boot flicker
+│   └── js/crt.js        # typewriter, boot log, clickable rows, style picker
 ├── templates/           # block templates
 ├── parts/               # header + footer
 ├── patterns/            # reusable block patterns
@@ -61,7 +61,7 @@ If you're running it on a site where you want **real** content (e.g. your own bl
 | Object | What lives there |
 | --- | --- |
 | `crt-phosphor/index` | Home hero / bio block (`crt-home-intro`), `ls -la posts/` section |
-| `crt-phosphor/header` | Prompt (`mahangu@wordpress` style) |
+| `crt-phosphor/header` | Prompt (`name@wordpress` style) |
 | `crt-phosphor/footer` | Blogroll (`see-also`), logout line, copyright |
 
 WordPress.com gives a `custom` source precedence over the theme file: at render time the DB content wins, so re-deploying the theme replaces nothing in the live site. Pattern metadata (`patternName`) is stripped from the override so the blocks behave as plain site content, not pattern instances that re-sync from the theme.
@@ -79,6 +79,8 @@ Fonts: JetBrains Mono is bundled under the SIL Open Font License 1.1 — see `as
 - Built with a lot of help from Claude
 
 ## Changelog
+
+- **0.0.15**. Audit & cleanup release: fixed invisible hover text and stray `[ ]` brackets on header style-picker buttons; style picker now detects the site's saved Site Editor variation and syncs WordPress preset colors, surface tints, and image filters across Green, Amber, and Modern Subtle. Fixed block validation issues and blocks nested inside paragraphs across `single`, `archive`, `404`, `index`, `page-blog`, and `home-intro`, fixed the `" suffix"` tag bracket typo in `single.html`, and removed duplicate nested `<header>`/`<footer>` landmarks. Wired `.is-style-crt-callout` and `.is-style-crt-file-grid`, removed duplicate Tab stops on `ls -la` rows (preserving full-row clicks + modifier/middle-click), memoized post stats with singular/plural `[crt_status]`, removed dead symlink/SVG filter code, and resized `screenshot.png` to 1200×900. Version bumped to 0.0.15
 
 - **0.0.14**. The footer shows a live `[crt_status]` line (`status: N posts · last updated … · theme v0.0.14`). The old fixed theme-switcher pill is replaced by a `~/style:` swatch row inside the header (green / amber / modern — the site's saved style green is the highlighted default), and the `ls -la` rows are keyboard-focusable (`tabindex`, `role="link"`, `aria-label`, Enter/Space to open). A first-load boot log replaces the white power-on flash. Search renders a static `grep -r "posts/"` prompt. Theme bumped to 0.0.14
 
